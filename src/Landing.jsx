@@ -488,11 +488,11 @@ const TXT = ABIERTO
 // Pantallas pequeñas (móvil)
 const PLANES = [
   { nombre: "Básico", precio: "9,99", periodo: "€/mes", nota: "Para quien empieza consulta", destacado: false,
-    incluye: ["1 profesional · hasta 10 pacientes activos", "Nora, asistente clínica con IA · 50 consultas al día", "Agenda con enlace de videollamada", "Historia clínica por sesiones", "Facturas en PDF", "Confirmación de citas por WhatsApp", "Biblioteca de recursos clínicos", "Exportación de historias en PDF y de todos tus datos", "Registro de accesos"] },
+    incluye: ["1 profesional · hasta 10 pacientes activos", "Nora, asistente clínica con IA (uso diario limitado)", "Agenda con enlace de videollamada", "Historia clínica por sesiones", "Facturas en PDF", "Confirmación de citas por WhatsApp", "Biblioteca de recursos clínicos", "Exportación de historias en PDF y de todos tus datos", "Registro de accesos"] },
   { nombre: "Profesional", precio: "24", periodo: "€/mes", nota: "Consulta individual sin límite", anual: "o 240 €/año (dos meses gratis)", destacado: true,
-    incluye: ["1 profesional · pacientes ilimitados", "Nora, asistente clínica con IA · 300 consultas al día", "Todo lo del plan Básico", "Informe mensual de actividad", "Recordatorios automáticos a pacientes (próximamente)"] },
+    incluye: ["1 profesional · pacientes ilimitados", "Nora, asistente clínica con IA", "Todo lo del plan Básico", "Informe mensual de actividad", "Recordatorios automáticos a pacientes (próximamente)"] },
   { nombre: "Clínica", precio: "49", periodo: "€/mes", nota: "3 profesionales incluidos · +19 €/mes por cada uno más", anual: "o 490 €/año (dos meses gratis)", destacado: false,
-    incluye: ["Nora, asistente clínica con IA · 300 consultas al día por profesional", "Todo lo del plan Profesional", "Roles de equipo: cada profesional ve solo a sus pacientes", "Agenda conjunta del equipo", "Rol de administrador", "Profesionales extra: contacta con praXi"] },
+    incluye: ["Nora, asistente clínica con IA para cada profesional", "Todo lo del plan Profesional", "Roles de equipo: cada profesional ve solo a sus pacientes", "Agenda conjunta del equipo", "Rol de administrador", "Profesionales extra: contacta con praXi"] },
 ];
 
 function Precios({ m, onEmpezar }) {

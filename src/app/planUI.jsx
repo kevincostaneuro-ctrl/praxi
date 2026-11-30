@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../supabase.js";
 import { C, st } from "./estilos.js";
 import { Modal } from "./ui.jsx";
-import { FUNDADOR_FECHA, FUNDADOR_PLAZAS, NORA_DIA, NORA_DIA_BASICO, PLANES, idsPacientesActivos, planesPosibles } from "./plan.js";
+import { FUNDADOR_FECHA, FUNDADOR_PLAZAS, PLANES, idsPacientesActivos, planesPosibles } from "./plan.js";
 
 const euros = n => `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")} €`;
 
@@ -61,9 +61,9 @@ function TarjetaPlan({ id, periodo, actual, destacado, cargando, onElegir, bloqu
   const anual = periodo === "anual" && p.anual;
   const precio = anual ? p.anual : p.mensual;
   const puntos = {
-    basico: ["1 profesional · hasta 10 pacientes activos", `Nora, asistente clínica con IA · ${NORA_DIA_BASICO} consultas al día`, "Registro de accesos y exportación"],
-    profesional: ["1 profesional · pacientes ilimitados", `Nora, asistente clínica con IA · ${NORA_DIA} consultas al día`, "Informe mensual y recordatorios por email"],
-    clinica: ["3 profesionales incluidos", `Nora, asistente clínica con IA · ${NORA_DIA} consultas al día por profesional`, `+${euros(p.extra || 19)}/mes por profesional extra${periodo === "anual" ? " (190 €/año)" : ""}`, "Roles de equipo y agenda compartida"],
+    basico: ["1 profesional · hasta 10 pacientes activos", "Nora, asistente clínica con IA (uso diario limitado)", "Registro de accesos y exportación"],
+    profesional: ["1 profesional · pacientes ilimitados", "Nora, asistente clínica con IA", "Informe mensual y recordatorios por email"],
+    clinica: ["3 profesionales incluidos", "Nora, asistente clínica con IA para cada profesional", `+${euros(p.extra || 19)}/mes por profesional extra${periodo === "anual" ? " (190 €/año)" : ""}`, "Roles de equipo y agenda compartida"],
   }[id];
   return (
     <div style={{ background: destacado ? C.bone : "transparent", border: `1px solid ${destacado ? C.accent : C.border}`, borderRadius: 14, padding: "16px 16px 14px", display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
