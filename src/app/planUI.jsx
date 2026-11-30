@@ -168,7 +168,7 @@ export function TuPlan({ plan, suscripcion, patients, citas, demo, abrir = false
       {(plan.plan === "prueba" || plan.plan === "basico") && <>
         <div style={{ fontSize: 13, color: C.text, marginTop: 12 }}><b>{nActivos}</b> de 10 pacientes activos <span style={{ color: C.muted }}>(límite del plan Básico)</span></div>
         <div style={{ height: 6, background: C.sand, borderRadius: 3, marginTop: 8 }}><div style={{ width: `${Math.min(100, nActivos * 10)}%`, height: 6, background: nActivos >= 8 ? C.amber : C.accent, borderRadius: 3 }} /></div>
-        <div style={{ fontSize: 12, color: C.muted, marginTop: 8, lineHeight: 1.5 }}>Cuenta como activo quien ha tenido cita o sesión en los últimos 90 días o tiene una cita próxima.</div>
+        <div style={{ fontSize: 12, color: C.muted, marginTop: 8, lineHeight: 1.5 }}>Cuenta como activo quien ha tenido cita o sesión en los últimos 90 días o tiene una cita programada.</div>
       </>}
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
