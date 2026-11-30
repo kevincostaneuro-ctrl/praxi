@@ -11,10 +11,11 @@ const C = {
 };
 
 const FEATURES = [
+  { icon: "✦", title: "Nora, tu asistente clínica con IA", desc: "En todos los planes. Ordena tus notas en formato SOAP, te resume al paciente antes de la cita, te dice tus huecos libres y te ayuda a redactar. Nunca diagnostica y el nombre del paciente se sustituye por un alias." },
   { icon: "📆", title: "Agenda con videollamada", desc: "Vista de día, semana y mes. Cada profesional guarda su enlace de Zoom, Meet o Teams y aparece solo en cada cita." },
   { icon: "📋", title: "Ficha clínica estructurada", desc: "Historia clínica, formulación, evolución por sesión, pruebas y objetivos terapéuticos." },
   { icon: "💬", title: "Confirmación por WhatsApp", desc: "Al crear la cita, envías al paciente la fecha, la hora y el enlace con un clic. Sin datos clínicos." },
-  { icon: "🧾", title: "Facturas en PDF", desc: "Facturas editables con tus datos, IRPF e IVA o exención, control de cobros e informe mensual." },
+  { icon: "🧾", title: "Facturas en PDF", desc: "Facturas editables con tus datos, IRPF e IVA o exención, y control de cobros." },
   { icon: "👥", title: "Equipos con permisos", desc: "Cada profesional ve solo a sus pacientes; el administrador gestiona el equipo y la agenda conjunta." },
   { icon: "📚", title: "Biblioteca de recursos", desc: "Más de 50 recursos clínicos en PDF para pacientes y profesionales, por profesión y por tema." },
   { icon: "🔒", title: "Pensado para el RGPD", desc: "Base de datos cifrada en la UE, acceso por roles, registro de accesos y contrato de encargo incluido." },
@@ -487,11 +488,11 @@ const TXT = ABIERTO
 // Pantallas pequeñas (móvil)
 const PLANES = [
   { nombre: "Básico", precio: "9,99", periodo: "€/mes", nota: "Para quien empieza consulta", destacado: false,
-    incluye: ["1 profesional · hasta 10 pacientes activos", "Agenda con enlace de videollamada", "Historia clínica por sesiones", "Facturas en PDF", "Confirmación de citas por WhatsApp", "Biblioteca de recursos clínicos", "Exportación de historias en PDF y de todos tus datos", "Registro de accesos", "Nora, asistente con IA: 50 consultas al día"] },
+    incluye: ["1 profesional · hasta 10 pacientes activos", "Nora, asistente clínica con IA · 50 consultas al día", "Agenda con enlace de videollamada", "Historia clínica por sesiones", "Facturas en PDF", "Confirmación de citas por WhatsApp", "Biblioteca de recursos clínicos", "Exportación de historias en PDF y de todos tus datos", "Registro de accesos"] },
   { nombre: "Profesional", precio: "24", periodo: "€/mes", nota: "Consulta individual sin límite", anual: "o 240 €/año (dos meses gratis)", destacado: true,
-    incluye: ["1 profesional · pacientes ilimitados", "Todo lo del plan Básico", "Informe mensual de actividad", "Recordatorios automáticos a pacientes (próximamente)", "Nora: 300 consultas al día"] },
+    incluye: ["1 profesional · pacientes ilimitados", "Nora, asistente clínica con IA · 300 consultas al día", "Todo lo del plan Básico", "Informe mensual de actividad", "Recordatorios automáticos a pacientes (próximamente)"] },
   { nombre: "Clínica", precio: "49", periodo: "€/mes", nota: "3 profesionales incluidos · +19 €/mes por cada uno más", anual: "o 490 €/año (dos meses gratis)", destacado: false,
-    incluye: ["Todo lo del plan Profesional", "Nora: 300 consultas al día por profesional", "Roles de equipo: cada profesional ve solo a sus pacientes", "Agenda conjunta del equipo", "Rol de administrador", "Profesionales extra: contacta con praXi"] },
+    incluye: ["Nora, asistente clínica con IA · 300 consultas al día por profesional", "Todo lo del plan Profesional", "Roles de equipo: cada profesional ve solo a sus pacientes", "Agenda conjunta del equipo", "Rol de administrador", "Profesionales extra: contacta con praXi"] },
 ];
 
 function Precios({ m, onEmpezar }) {
