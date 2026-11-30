@@ -4,13 +4,17 @@
 export const DIAS_PRUEBA = 90;
 export const DIAS_GRACIA = 14;
 export const LIMITE_PACIENTES_BASICO = 10;
+export const NORA_DIA_BASICO = 50;
+export const NORA_DIA = 300;
+export const FUNDADOR_PLAZAS = 100;
+export const FUNDADOR_FECHA = "31 de marzo de 2027";
 
 // Precios finales, IVA incluido
 export const PLANES = {
-  basico: { nombre: "Básico", mensual: 9.99, anual: null, pacientes: LIMITE_PACIENTES_BASICO, profesionales: 1, nora: "Incluida, igual que en todos los planes" },
-  profesional: { nombre: "Profesional", mensual: 24, anual: 240, pacientes: null, profesionales: 1, nora: "Sin límite práctico" },
-  fundador: { nombre: "Profesional · fundador", mensual: 15, anual: null, pacientes: null, profesionales: 1, nora: "Sin límite práctico" },
-  clinica: { nombre: "Clínica", mensual: 59, anual: 590, pacientes: null, profesionales: 3, extra: 19, nora: "Sin límite práctico" },
+  basico: { nombre: "Básico", mensual: 9.99, anual: null, pacientes: LIMITE_PACIENTES_BASICO, profesionales: 1, nora: `${NORA_DIA_BASICO} consultas al día` },
+  profesional: { nombre: "Profesional", mensual: 24, anual: 240, pacientes: null, profesionales: 1, nora: `${NORA_DIA} consultas al día por profesional` },
+  fundador: { nombre: "Profesional · fundador", mensual: 15, anual: null, pacientes: null, profesionales: 1, nora: `${NORA_DIA} consultas al día por profesional` },
+  clinica: { nombre: "Clínica", mensual: 49, anual: 490, pacientes: null, profesionales: 3, extra: 19, nora: `${NORA_DIA} consultas al día por profesional` },
 };
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -47,4 +51,14 @@ export function superaLimitePacientes({ limite, patients, citasAntes, citasDespu
   const despues = idsPacientesActivos(pacientesDespues || patients, citasDespues, ahora);
   const nuevos = [...despues].filter(id => !antes.has(id));
   return nuevos.length > 0 && despues.size > limite;
+}
+
+// Funciones que dependen del plan (la prueba lo incluye todo)
+const COMPLETOS = ["prueba", "profesional", "fundador", "clinica"];
+export const tieneInforme = plan => COMPLETOS.includes(plan);
+export const tieneRecordatorios = plan => COMPLETOS.includes(plan);
+
+// Planes que se pueden contratar con N profesionales activos
+export function planesPosibles(nProfesionales) {
+  return nProfesionales > 1 ? ["clinica"] : ["basico", "profesional", "fundador", "clinica"];
 }

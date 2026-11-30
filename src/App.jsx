@@ -17,7 +17,7 @@ import { Acceso, Enlace, Onboarding, PantallaEstado } from "./app/acceso.jsx";
 import { Calendario } from "./app/calendario.jsx";
 import { CitaModal, TareaModal, useReminders } from "./app/citas.jsx";
 import { Configuracion } from "./app/configuracion.jsx";
-import { estadoPlan, superaLimitePacientes } from "./app/plan.js";
+import { estadoPlan, superaLimitePacientes, tieneInforme } from "./app/plan.js";
 import { AvisoPlan, BannerPlan } from "./app/planUI.jsx";
 import { NuevosTerminos, PasoDos } from "./app/seguridad.jsx";
 import { AvisoCopia } from "./app/proteccionDatos.jsx";
@@ -73,7 +73,7 @@ export default function App({demo=false}){
   // ── Datos ──
   const[patients,setPatientsSync,cargarPatients,cambioPatients,patientsRef]=useEstadoSincronizado(demo?demoPacientes():[]);
   const[citas,setCitasSync,cargarCitas,cambioCitas,citasRef]=useEstadoSincronizado(demo?SAMPLE_CITAS.filter(c=>![7,10,12].includes(c.pacienteId)):[]);
-  const[tareas,setTareasSync,cargarTareas,cambioTareas]=useEstadoSincronizado([]);
+  const[tareas,setTareasSync,cargarTareas,cambioTareas,tareasRef]=useEstadoSincronizado([]);
   const[tipos,setTiposSync,cargarTipos,cambioTipos,tiposRef]=useEstadoSincronizado(DEFAULT_TIPOS_CITA);
   const[horario,setHorarioSync,cargarHorario,cambioHorario,horarioRef]=useEstadoSincronizado({start:WORK_START,end:WORK_END});
   // Plan: en solo lectura no se crea ni se modifica; en Básico, máximo 10 pacientes activos
@@ -101,9 +101,18 @@ export default function App({demo=false}){
   };
   const setPatients=ro(conPlan(setPatientsSync,"pacientes"));
   const setCitas=ro(conPlan(setCitasSync,"citas"));
-  const setTareas=ro(setTareasSync);
-  const setTipos=ro(setTiposSync);
-  const setHorario=ro(setHorarioSync);
+  // En solo lectura: las tareas solo se pueden borrar; el horario y los tipos, nada
+  const enLectura=(setSync,borrarVale)=>upd=>{
+    if(!planRef.current?.soloLectura)return setSync(upd);
+    if(borrarVale){
+      const prev=borrarVale.current,next=typeof upd==="function"?upd(prev):upd;
+      if(next.length<prev.length&&next.every(x=>prev.includes(x)))return setSync(next);
+    }
+    setAvisoPlan("lectura");
+  };
+  const setTareas=ro(enLectura(setTareasSync,tareasRef));
+  const setTipos=ro(enLectura(setTiposSync,false));
+  const setHorario=ro(enLectura(setHorarioSync,false));
   const[config,_setConfig]=useState({makeOut:""});const setConfig=ro(_setConfig);
 
   const uid=session?.user?.id;
@@ -411,7 +420,7 @@ export default function App({demo=false}){
         </div>}
         {!demo&&<BannerPlan plan={plan} esAdmin={esAdmin} onVerPlanes={verPlanes}/>}
         {!demo&&esAdmin&&!copiaLuego&&page==="dashboard"&&currentClinica&&<AvisoCopia clinica={currentClinica} onCerrar={()=>setCopiaLuego(true)} onIr={()=>{setPage("admin");setSelectedId(null);setTimeout(()=>document.getElementById("descargar-copia")?.scrollIntoView({behavior:"smooth",block:"center"}),300);}}/>}
-        {page==="dashboard"&&<Dashboard tipos={tipos} patients={patients} setPatients={setPatients} clinica={currentClinica} yo={currentUser} esAdmin={esAdmin} demo={demo} onIr={id=>{setPage(id);setSelectedId(null);}} onVideo={()=>setShowVideo(true)} citas={citas} setCitas={setCitas} tareas={tareas} setTareas={setTareas} onInforme={()=>setShowInforme(true)} onEditCita={c=>setEditCitaDash(c)} onEditTarea={t=>setEditTareaDash(t)} onNuevaCita={()=>setNewCitaDash(true)} onAgendar={id=>setNewCitaDash({pacienteId:id})} onAbrirPaciente={selectPatient} horario={horario} onNuevoPaciente={()=>{setAutoNewPaciente(true);setPage("pacientes");}} onVerCalendario={()=>setPage("calendario")}/>}
+        {page==="dashboard"&&<Dashboard tipos={tipos} patients={patients} setPatients={setPatients} clinica={currentClinica} yo={currentUser} esAdmin={esAdmin} demo={demo} onIr={id=>{setPage(id);setSelectedId(null);}} onVideo={()=>setShowVideo(true)} citas={citas} setCitas={setCitas} tareas={tareas} setTareas={setTareas} onInforme={()=>demo||tieneInforme(plan.plan)?setShowInforme(true):setAvisoPlan("informe")} onEditCita={c=>setEditCitaDash(c)} onEditTarea={t=>setEditTareaDash(t)} onNuevaCita={()=>setNewCitaDash(true)} onAgendar={id=>setNewCitaDash({pacienteId:id})} onAbrirPaciente={selectPatient} horario={horario} onNuevoPaciente={()=>{setAutoNewPaciente(true);setPage("pacientes");}} onVerCalendario={()=>setPage("calendario")}/>}
         {page==="calendario"&&<Calendario patients={patients} citas={citas} setCitas={setCitas} config={config} setConfig={setConfig} tipos={tipos} horario={horario} tareas={tareas} setTareas={setTareas}/>}
         {page==="pacientes"&&<Pacientes patients={patients} setPatients={setPatients} onSelect={selectPatient} autoNew={autoNewPaciente} onAutoNewDone={()=>setAutoNewPaciente(false)}/>}
         {page==="ficha"&&selectedPatient&&<FichaPaciente patient={selectedPatient} setPatients={setPatients} onBack={goBack} citas={citas} setCitas={setCitas} profesionales={profesionales} tipos={tipos}/>}

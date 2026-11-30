@@ -4,7 +4,7 @@ import {
   TITULAR, NIF, DOMICILIO, EMAIL_CONTACTO, WEB, FECHA_TEXTOS,
   COPIAS_SEGURIDAD, SUBENCARGADOS, DATOS_LEGALES_COMPLETOS, PROVEEDOR_PAGOS,
 } from "./legal.js";
-import { PLANES, DIAS_PRUEBA, DIAS_GRACIA, LIMITE_PACIENTES_BASICO } from "./app/plan.js";
+import { PLANES, DIAS_PRUEBA, DIAS_GRACIA, LIMITE_PACIENTES_BASICO, NORA_DIA, NORA_DIA_BASICO } from "./app/plan.js";
 
 const eur = n => `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")} €`;
 
@@ -177,7 +177,7 @@ export function Terminos() {
       <H>2. Prueba gratuita y fase inicial</H>
       <L>
         <li>Cada clínica tiene <strong>{DIAS_PRUEBA} días de prueba gratuita</strong> desde que se crea, con todas las funciones y sin necesidad de tarjeta.</li>
-        <li>Si al terminar la prueba no se ha contratado un plan, la clínica pasa a <strong>solo lectura</strong>: se pueden consultar, exportar y borrar los datos, pero no crear ni modificar pacientes ni citas, y el asistente IA deja de estar disponible. Los datos no se borran: al contratar un plan todo vuelve a funcionar.</li>
+        <li>Si al terminar la prueba no se ha contratado un plan, la clínica pasa a <strong>solo lectura</strong>: se pueden consultar, exportar y borrar los datos (incluidas las historias en PDF), pero no crear ni modificar pacientes, citas, sesiones, tareas, la configuración de la clínica ni invitaciones; el asistente IA y los recordatorios dejan de estar disponibles. Los datos no se borran: al contratar un plan todo vuelve a funcionar.</li>
         <li>Por ahora, para crear una clínica hace falta un código de acceso o una invitación.</li>
         <li>Praxi está en sus primeras versiones: las funciones pueden cambiar o fallar, y el servicio podría finalizar avisando con al menos 30 días de antelación, con tiempo para exportar los datos.</li>
         <li>{COPIAS_SEGURIDAD ? "Se realizan copias de seguridad diarias." : <><strong>No hay copias de seguridad automáticas.</strong> Los datos borrados o perdidos no se pueden recuperar, por lo que se recomienda al Cliente exportar sus datos periódicamente desde la aplicación.</>}</li>
@@ -199,18 +199,18 @@ export function Terminos() {
       <P>Los precios son <strong>finales, con IVA incluido</strong>:</P>
       <L>
         <li><strong>Básico:</strong> {eur(PLANES.basico.mensual)}/mes. Un profesional y hasta {LIMITE_PACIENTES_BASICO} pacientes activos a la vez. Es paciente activo quien ha tenido una cita o sesión en los últimos 90 días o tiene una cita programada.</li>
-        <li><strong>Profesional:</strong> {eur(PLANES.profesional.mensual)}/mes o {eur(PLANES.profesional.anual)}/año. Un profesional, pacientes ilimitados.</li>
-        <li><strong>Clínica:</strong> {eur(PLANES.clinica.mensual)}/mes o {eur(PLANES.clinica.anual)}/año, con {PLANES.clinica.profesionales} profesionales incluidos y {eur(PLANES.clinica.extra)}/mes por cada profesional adicional.</li>
-        <li><strong>Fundador:</strong> el plan Profesional por {eur(PLANES.fundador.mensual)}/mes para las 100 primeras clínicas que lo contraten antes del 1 de abril de 2027. El precio se mantiene mientras la suscripción siga activa sin interrupción; si se cancela, no se puede recuperar.</li>
+        <li><strong>Profesional:</strong> {eur(PLANES.profesional.mensual)}/mes o {eur(PLANES.profesional.anual)}/año. Un profesional, pacientes ilimitados, informe mensual de actividad y recordatorios de cita por email.</li>
+        <li><strong>Clínica:</strong> {eur(PLANES.clinica.mensual)}/mes o {eur(PLANES.clinica.anual)}/año, con {PLANES.clinica.profesionales} profesionales incluidos y roles de equipo. Cada profesional adicional cuesta {eur(PLANES.clinica.extra)}/mes, o 190 €/año con pago anual. Si una clínica tiene más de un profesional activo, solo puede contratar este plan. Los profesionales activos al contratar se incluyen en el primer cobro; para añadir más después hay que contactar con Praxi, y se cobra la parte proporcional hasta la siguiente renovación.</li>
+        <li><strong>Fundador:</strong> las 100 primeras cuentas creadas hasta el 31 de marzo de 2027, incluido, por orden de creación, pueden contratar el plan Profesional por {eur(PLANES.fundador.mensual)}/mes, solo con pago mensual, también después de esa fecha y al terminar su prueba gratuita. Cuenta la fecha de creación de la cuenta, no la del pago; apuntarse a la lista de espera no reserva plaza. El precio se mantiene mientras la suscripción siga activa sin interrupción; si se cancela, no se puede recuperar.</li>
       </L>
-      <P>El asistente IA está incluido en todos los planes, en las mismas condiciones.</P>
+      <P>En todos los planes se incluyen el registro de accesos, la exportación de las historias en PDF y de todos los datos, y el asistente IA, con un máximo de {NORA_DIA_BASICO} consultas al día en Básico y de {NORA_DIA} al día por profesional en los demás planes, también en Fundador y durante la prueba.</P>
       <P>El pago se hace con tarjeta a través de Stripe, por adelantado, y la suscripción <strong>se renueva automáticamente</strong> cada mes o cada año. El Cliente puede cancelarla en cualquier momento desde «Gestionar suscripción»: seguirá teniendo acceso hasta el final del periodo ya pagado y no se cobrarán más periodos. No se devuelven los periodos ya empezados.</P>
       <P>Si un cobro falla, Praxi lo reintentará y avisará al Cliente. Pasados {DIAS_GRACIA} días desde el fin del periodo pagado sin que se resuelva, la clínica pasa a solo lectura hasta que se regularice el pago.</P>
       <P>Praxi puede cambiar los precios avisando con al menos 30 días de antelación; el nuevo precio se aplicará a partir de la siguiente renovación y el Cliente podrá cancelar antes si no está de acuerdo.</P>
 
       <H>6. Disponibilidad</H>
       <P>Praxi pondrá medios razonables para que el servicio funcione de forma continua, pero no garantiza una disponibilidad determinada, especialmente en sus primeras versiones.</P>
-      <P>El asistente IA no tiene límite de uso para una actividad profesional normal. Para evitar abusos (por ejemplo, el uso automatizado de una cuenta), se aplica un máximo de 300 consultas al día por profesional.</P>
+      <P>Los límites diarios del asistente IA se indican en el apartado 5. Además, para evitar abusos (por ejemplo, el uso automatizado de una cuenta), Praxi puede limitar temporalmente una cuenta con un uso anómalo.</P>
 
       <H>7. Propiedad</H>
       <P>El software, la marca y el diseño de Praxi pertenecen a su titular. <strong>Los datos que introduce el Cliente son del Cliente</strong>: Praxi no adquiere ningún derecho sobre ellos y solo los trata para prestar el servicio.</P>

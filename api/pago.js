@@ -4,7 +4,7 @@
 // POST /api/pago  { accion: "gestionar" }             → { url } del portal de Stripe
 // Solo el administrador de la clínica puede hacerlo.
 // ═════════════════════════════════════════════════════════════════════════════
-import { FUNDADOR, PRECIOS, URL_APP, ivaIncluido, quienLlama, responder, stripe, supabaseServicio } from "./_pagos.js";
+import { PRECIOS, URL_APP, ivaIncluido, quienLlama, responder, stripe, supabaseServicio } from "./_pagos.js";
 
 const PLANES_VALIDOS = ["basico", "profesional", "fundador", "clinica"];
 
@@ -42,17 +42,16 @@ export default async function handler(req, res, fetchImpl = fetch) {
     const precio = PRECIOS[plan];
     if (!precio[periodo]) return responder(res, 400, { error: "Ese plan no tiene pago anual." });
     if (actual && ["activa", "impagada"].includes(actual.estado) && actual.stripe_subscription_id) return responder(res, 409, { error: "Ya tienes un plan activo. Cámbialo o cancélalo desde «Gestionar suscripción»." });
+    // Fundador: solo las clínicas con plaza (asignada al registrarse, hasta el 31-03-2027)
     if (plan === "fundador") {
-      if (Date.now() >= new Date(FUNDADOR.hasta).getTime()) return responder(res, 400, { error: "El precio de fundador ya no está disponible." });
-      const fundadores = await supabaseServicio("suscripciones?plan=eq.fundador&estado=in.(activa,impagada,cortesia)&select=clinica_id", { fetchImpl });
-      if ((fundadores || []).length >= FUNDADOR.plazas) return responder(res, 400, { error: "Ya se han cubierto las 100 plazas de fundador." });
+      const [cl] = await supabaseServicio(`clinicas?id=eq.${yo.clinicaId}&select=fundador_plaza`, { fetchImpl });
+      if (!cl?.fundador_plaza) return responder(res, 400, { error: "Tu cuenta no tiene plaza de fundador." });
     }
-    // Profesionales extra en Clínica: los que pasen de 3
-    let extra = 0;
-    if (plan === "clinica") {
-      const miembros = await supabaseServicio(`miembros?clinica_id=eq.${yo.clinicaId}&activo=eq.true&select=id`, { fetchImpl });
-      extra = Math.max(0, (miembros || []).length - 3);
-    }
+    // Con más de un profesional activo solo vale Clínica; los que pasen de 3 se pagan aparte
+    const miembros = await supabaseServicio(`miembros?clinica_id=eq.${yo.clinicaId}&activo=eq.true&select=id`, { fetchImpl });
+    const activos = (miembros || []).length;
+    if (plan !== "clinica" && activos > 1) return responder(res, 400, { error: `Tu clínica tiene ${activos} profesionales activos: elige el plan Clínica.` });
+    const extra = plan === "clinica" ? Math.max(0, activos - 3) : 0;
     const iva = await ivaIncluido(fetchImpl);
     const intervalo = periodo === "anual" ? "year" : "month";
     const linea = (p, cantidad, tipo) => ({

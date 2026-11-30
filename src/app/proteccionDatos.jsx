@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "../supabase.js";
 import { C, st } from "./estilos.js";
 import { COPIAS_SEGURIDAD, VERSION_TERMINOS } from "../legal.js";
+import { tieneRecordatorios } from "./plan.js";
 
 const DIA = 86400000;
 const claveCopia = id => `praxi_copia_${id}`;
@@ -47,12 +48,14 @@ function Enlace({ href, children, nota }) {
   );
 }
 
-export function ProteccionDatos({ clinica, miembros = [], demo, onClinica }) {
+export function ProteccionDatos({ clinica, miembros = [], demo, onClinica, plan }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const aceptadoPor = miembros.find(m => m.user_id && m.user_id === clinica.terminos_aceptados_por);
   const vigente = clinica.terminos_version === VERSION_TERMINOS;
   const noraActiva = !clinica.config?.nora_desactivada;
+  const recordatorios = !!clinica.config?.recordatorios_email;
+  const puedeRecordar = demo || tieneRecordatorios(plan?.plan);
   const dias = diasSinCopia(clinica.id);
 
   const descargarContrato = () => {
@@ -65,10 +68,10 @@ export function ProteccionDatos({ clinica, miembros = [], demo, onClinica }) {
     window.open("/terminos?imprimir=1#encargo", "_blank", "noopener");
   };
 
-  const cambiarNora = async () => {
+  const cambiarConfig = async cambio => {
     if (demo) { setError("En la demo no se puede cambiar."); return; }
     setGuardando(true); setError("");
-    const config = { ...(clinica.config || {}), nora_desactivada: noraActiva };
+    const config = { ...(clinica.config || {}), ...cambio };
     const { data, error: e } = await supabase.from("clinicas").update({ config }).eq("id", clinica.id).select("id");
     setGuardando(false);
     if (e || !data?.length) { setError("No se ha podido guardar. Inténtalo de nuevo."); return; }
@@ -104,9 +107,20 @@ export function ProteccionDatos({ clinica, miembros = [], demo, onClinica }) {
           <div style={{ fontSize: 14, fontWeight: 600, color: C.ink }}>Asistente Nora en tu clínica</div>
           <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.6, marginTop: 2 }}>Nora envía el texto que le pides a Anthropic (EE. UU.), con el nombre del paciente cambiado por un alias. Si lo prefieres, puedes apagarla para todo el equipo.</div>
         </div>
-        <button style={{ ...st.btn("sm"), background: noraActiva ? C.clay : C.accent, opacity: guardando ? 0.6 : 1 }} disabled={guardando} onClick={cambiarNora}>{guardando ? "Guardando…" : noraActiva ? "Apagar Nora" : "Encender Nora"}</button>
+        <button style={{ ...st.btn("sm"), background: noraActiva ? C.clay : C.accent, opacity: guardando ? 0.6 : 1 }} disabled={guardando} onClick={() => cambiarConfig({ nora_desactivada: noraActiva })}>{guardando ? "Guardando…" : noraActiva ? "Apagar Nora" : "Encender Nora"}</button>
       </div>
       <div style={{ fontSize: 12, color: noraActiva ? C.green : C.muted, marginTop: 6 }}>{noraActiva ? "Nora está encendida." : "Nora está apagada para toda la clínica."}</div>
+
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 16 }}>
+        <div style={{ flex: "1 1 280px" }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: C.ink }}>Recordatorios de cita por email</div>
+          <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.6, marginTop: 2 }}>El día antes de cada cita, el paciente recibe un email con el día, la hora, el nombre del profesional y el enlace de la videollamada si lo hay. Nada clínico. Se envían a través de Brevo (Francia).</div>
+        </div>
+        {puedeRecordar
+          ? <button style={{ ...st.btn("sm"), background: recordatorios ? C.clay : C.accent, opacity: guardando ? 0.6 : 1 }} disabled={guardando} onClick={() => cambiarConfig({ recordatorios_email: !recordatorios })}>{guardando ? "Guardando…" : recordatorios ? "Desactivar" : "Activar"}</button>
+          : <span style={{ fontSize: 12, color: C.muted }}>Desde el plan Profesional</span>}
+      </div>
+      {puedeRecordar && <div style={{ fontSize: 12, color: recordatorios ? C.green : C.muted, marginTop: 6 }}>{recordatorios ? "Recordatorios activados." : "Recordatorios desactivados."}</div>}
 
       <div style={{ fontSize: 12, color: C.muted, marginTop: 16, lineHeight: 1.6 }}>
         Última copia descargada en este ordenador: <b style={{ color: dias !== null && dias < 7 ? C.green : C.amber }}>{dias === null ? "ninguna" : dias === 0 ? "hoy" : `hace ${dias} ${dias === 1 ? "día" : "días"}`}</b>. La descarga completa está más abajo.
