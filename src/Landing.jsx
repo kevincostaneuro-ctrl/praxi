@@ -17,7 +17,7 @@ const FEATURES = [
   { icon: "🧾", title: "Facturas en PDF", desc: "Facturas editables con tus datos, IRPF e IVA o exención, control de cobros e informe mensual." },
   { icon: "👥", title: "Equipos con permisos", desc: "Cada profesional ve solo a sus pacientes; el administrador gestiona el equipo y la agenda conjunta." },
   { icon: "📚", title: "Biblioteca de recursos", desc: "Más de 50 recursos clínicos en PDF para pacientes y profesionales, por profesión y por tema." },
-  { icon: "🔒", title: "Pensado para el RGPD", desc: "Datos alojados en la Unión Europea, acceso por roles, registro de accesos y contrato de encargo incluido." },
+  { icon: "🔒", title: "Pensado para el RGPD", desc: "Base de datos cifrada en la UE, acceso por roles, registro de accesos y contrato de encargo incluido." },
   { icon: "📱", title: "Desde cualquier dispositivo", desc: "Ordenador, tablet y móvil. Sin instalaciones, siempre actualizado." },
 ];
 
@@ -70,7 +70,7 @@ function WaitlistModal({ open, onClose }) {
                 <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: C.accent, marginLeft: 12, marginBottom: 4 }} />
               </div>
               <h2 style={{ fontFamily: "'Instrument Serif',serif", fontSize: 22, fontWeight: 400, color: C.ink, margin: "0 0 6px", fontStyle: "italic" }}>Únete a la lista de espera</h2>
-              <p style={{ fontSize: 13, color: C.muted, margin: 0 }}>Acceso anticipado gratuito</p>
+              <p style={{ fontSize: 13, color: C.muted, margin: 0 }}>Abrimos en enero. Te avisamos por email; apuntarte no reserva plaza de fundador.</p>
             </div>
             <div style={{ marginBottom: 14 }}>
               <label style={labelStyle}>Nombre</label>
@@ -92,7 +92,7 @@ function WaitlistModal({ open, onClose }) {
               <span>He leído y acepto la <a href="/privacidad" target="_blank" rel="noreferrer" style={{ color: C.accent }}>política de privacidad</a>.</span>
             </label>
             <div style={{ fontSize: 10.5, color: C.muted, lineHeight: 1.5, marginBottom: 16, padding: "8px 10px", background: C.bg, borderRadius: 8 }}>
-              <strong>Responsable:</strong> Kevin Costa. <strong>Finalidad:</strong> gestionar tu acceso a Praxi y avisarte de su lanzamiento. <strong>Legitimación:</strong> tu consentimiento. <strong>Destinatarios:</strong> no se ceden a terceros; proveedores técnicos en la UE. <strong>Derechos:</strong> acceso, rectificación, supresión y otros en {EMAIL_CONTACTO}. Más información en la <a href="/privacidad" target="_blank" rel="noreferrer" style={{ color: C.accent }}>política de privacidad</a>.
+              <strong>Responsable:</strong> Kevin Costa. <strong>Finalidad:</strong> gestionar tu acceso a Praxi y avisarte de su lanzamiento. <strong>Legitimación:</strong> tu consentimiento. <strong>Destinatarios:</strong> no se ceden a terceros; solo proveedores técnicos que nos ayudan a prestar el servicio. <strong>Derechos:</strong> acceso, rectificación, supresión y otros en {EMAIL_CONTACTO}. Más información en la <a href="/privacidad" target="_blank" rel="noreferrer" style={{ color: C.accent }}>política de privacidad</a>.
             </div>
             {error && <div style={{ fontSize: 12, color: "#B85040", background: "#FAEAE8", borderRadius: 8, padding: "8px 12px", marginBottom: 12 }}>{error}</div>}
             <button disabled={enviando} onClick={apuntarse} style={{ opacity: enviando ? 0.6 : 1, width: "100%", background: C.accent, color: C.bone, border: "none", borderRadius: 12, padding: "14px 0", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "'Manrope',sans-serif", marginBottom: 14 }}>
@@ -478,14 +478,20 @@ function Demo() {
 }
 
 
+// Lanzamiento: cambiar ABIERTO a true el día que se abran las altas (no publicar antes)
+const ABIERTO = false;
+const TXT = ABIERTO
+  ? { cta: "Empezar 90 días gratis", insignia: "Ya puedes crear tu cuenta" }
+  : { cta: "Unirme a la lista de espera", insignia: "Abrimos en enero" };
+
 // Pantallas pequeñas (móvil)
 const PLANES = [
   { nombre: "Básico", precio: "9,99", periodo: "€/mes", nota: "Para quien empieza consulta", destacado: false,
-    incluye: ["Hasta 10 pacientes activos", "Agenda con enlace de videollamada", "Historia clínica por sesiones", "Facturas en PDF editables", "Confirmación de citas por WhatsApp", "Biblioteca de recursos clínicos"] },
+    incluye: ["1 profesional · hasta 10 pacientes activos", "Agenda con enlace de videollamada", "Historia clínica por sesiones", "Facturas en PDF", "Confirmación de citas por WhatsApp", "Biblioteca de recursos clínicos", "Exportación de historias en PDF y de todos tus datos", "Registro de accesos", "Nora, asistente con IA: 50 consultas al día"] },
   { nombre: "Profesional", precio: "24", periodo: "€/mes", nota: "Consulta individual sin límite", anual: "o 240 €/año (dos meses gratis)", destacado: true,
-    incluye: ["Pacientes ilimitados", "Todo lo del plan Básico", "Exportación de historias en PDF", "Informe mensual de actividad", "Recordatorios automáticos a pacientes (próximamente)", "Nora, asistente de documentación con IA"] },
-  { nombre: "Clínica", precio: "59", periodo: "€/mes", nota: "Hasta 3 profesionales · +19 € por cada uno más", anual: "o 590 €/año (dos meses gratis)", destacado: false,
-    incluye: ["Todo lo del plan Profesional", "Equipo con permisos: cada profesional ve solo a sus pacientes", "Agenda conjunta del equipo", "Registro de accesos a las fichas", "Rol de administrador"] },
+    incluye: ["1 profesional · pacientes ilimitados", "Todo lo del plan Básico", "Informe mensual de actividad", "Recordatorios automáticos a pacientes (próximamente)", "Nora: 300 consultas al día"] },
+  { nombre: "Clínica", precio: "49", periodo: "€/mes", nota: "3 profesionales incluidos · +19 €/mes por cada uno más", anual: "o 490 €/año (dos meses gratis)", destacado: false,
+    incluye: ["Todo lo del plan Profesional", "Nora: 300 consultas al día por profesional", "Roles de equipo: cada profesional ve solo a sus pacientes", "Agenda conjunta del equipo", "Rol de administrador", "Profesionales extra: contacta con praXi"] },
 ];
 
 function Precios({ m, onEmpezar }) {
@@ -495,7 +501,7 @@ function Precios({ m, onEmpezar }) {
         <div style={{ fontSize: 10, color: C.accent, textTransform: "uppercase", letterSpacing: "0.15em", fontWeight: 600, marginBottom: 12 }}>Precios</div>
         <h2 style={{ fontFamily: "'Playfair Display',serif", fontWeight: 400, fontSize: m ? 24 : 30, color: C.ink, margin: "0 0 12px", letterSpacing: "-0.3px" }}>Empieza gratis. Paga cuando tu consulta crezca.</h2>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.gD, color: C.green, borderRadius: 999, padding: "7px 16px", fontSize: 13, fontWeight: 600 }}>
-          3 meses gratis con todo incluido · sin tarjeta
+          90 días gratis con todo incluido · sin tarjeta
         </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: m ? "1fr" : "repeat(3,1fr)", gap: m ? 14 : 18, alignItems: "stretch" }}>
@@ -519,17 +525,17 @@ function Precios({ m, onEmpezar }) {
               ))}
             </div>
             <button onClick={onEmpezar} style={{ background: p.destacado ? C.accent : "transparent", color: p.destacado ? C.bone : C.accent, border: `1px solid ${C.accent}`,
-              borderRadius: 10, padding: "12px 18px", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "'Manrope',sans-serif" }}>Empezar 3 meses gratis</button>
+              borderRadius: 10, padding: "12px 18px", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "'Manrope',sans-serif" }}>{TXT.cta}</button>
           </div>
         ))}
       </div>
       <div style={{ marginTop: 22, background: C.sand, borderRadius: 14, padding: m ? "16px 18px" : "18px 26px", display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: C.accent, whiteSpace: "nowrap" }}>Precio de fundador</span>
-        <span style={{ fontSize: 13, color: C.text, lineHeight: 1.6, flex: 1, minWidth: 220 }}>Los 100 primeros profesionales que se registren antes del 31 de marzo de 2027 tendrán el plan Profesional a <b>15 €/mes</b> mientras mantengan su suscripción.</span>
+        <span style={{ fontSize: 13, color: C.text, lineHeight: 1.6, flex: 1, minWidth: 220 }}>Las 100 primeras cuentas creadas hasta el 31 de marzo de 2027, incluido, tienen sus 90 días gratis y después pueden contratar el plan Profesional a <b>15 €/mes</b>, solo mensual, mientras su suscripción siga activa sin interrupción. Cuenta la fecha de creación de la cuenta, no la del pago. Apuntarse a la lista de espera no reserva plaza.</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: m ? "1fr" : "repeat(3,1fr)", gap: m ? 12 : 28, marginTop: 26, fontSize: 12.5, color: C.muted, lineHeight: 1.65 }}>
-        <div><b style={{ color: C.text }}>¿Qué pasa al acabar la prueba?</b><br />Eliges plan. Si no eliges ninguno, tu cuenta pasa a solo lectura: puedes ver y descargar todo, pero no crear citas ni sesiones.</div>
-        <div><b style={{ color: C.text }}>¿Qué es un paciente activo?</b><br />El que ha tenido una cita o una sesión en los últimos 90 días. Los pacientes dados de alta no cuentan.</div>
+        <div><b style={{ color: C.text }}>¿Qué pasa al acabar la prueba?</b><br />Eliges plan. Si no eliges ninguno, tu cuenta pasa a solo lectura: puedes consultar y exportar todo, pero no crear ni modificar pacientes, citas, sesiones u otros datos.</div>
+        <div><b style={{ color: C.text }}>¿Qué es un paciente activo?</b><br />Quien ha tenido una cita o una sesión en los últimos 90 días, o tiene una cita programada.</div>
         <div><b style={{ color: C.text }}>¿Puedo llevarme mis datos?</b><br />Siempre, en cualquier plan y en cualquier momento. Precios con IVA incluido; cancelas cuando quieras.</div>
       </div>
     </section>
@@ -564,7 +570,7 @@ export default function Landing() {
           {!m && <a href="#features" style={{ fontSize: 13, color: C.muted, textDecoration: "none" }}>Funcionalidades</a>}
           {!m && <a href="#precios" style={{ fontSize: 13, color: C.muted, textDecoration: "none" }}>Precios</a>}
           <button onClick={() => navigate("/app")} style={{ background: "transparent", color: C.accent, border: `1px solid ${C.accent}`, borderRadius: 8, padding: m ? "7px 11px" : "7px 18px", fontSize: m ? 12 : 13, whiteSpace: "nowrap", fontWeight: 600, cursor: "pointer", fontFamily: "'Manrope',sans-serif" }}>Iniciar sesión</button>
-          <button onClick={() => setWaitlist(true)} style={{ background: C.accent, color: C.bone, border: "none", borderRadius: 8, padding: m ? "8px 11px" : "8px 20px", fontSize: m ? 12 : 13, whiteSpace: "nowrap", fontWeight: 600, cursor: "pointer", fontFamily: "'Manrope',sans-serif" }}>Solicitar acceso</button>
+          <button onClick={() => setWaitlist(true)} style={{ background: C.accent, color: C.bone, border: "none", borderRadius: 8, padding: m ? "8px 11px" : "8px 20px", fontSize: m ? 12 : 13, whiteSpace: "nowrap", fontWeight: 600, cursor: "pointer", fontFamily: "'Manrope',sans-serif" }}>{TXT.cta}</button>
         </div>
       </nav>
 
@@ -577,12 +583,12 @@ export default function Landing() {
           <span style={{ display: "inline-block", width: m ? 13 : 20, height: m ? 13 : 20, borderRadius: "50%", background: C.accent, marginLeft: m ? 14 : 22, marginBottom: m ? 9 : 14, flexShrink: 0 }} />
         </div>
         <div style={{ fontSize: 10, color: C.muted, letterSpacing: "5px", textTransform: "uppercase", marginBottom: 28 }}>gestión clínica</div>
-        <div style={{ fontFamily: "'Playfair Display',serif", fontStyle: "italic", fontWeight: 400, fontSize: m ? 20 : 24, color: C.ink, marginBottom: m ? 20 : 28 }}>Menos papeleo. Más presencia.</div>
+        <div style={{ fontFamily: "'Playfair Display',serif", fontStyle: "italic", fontWeight: 400, fontSize: m ? 20 : 24, color: C.ink, marginBottom: m ? 20 : 28 }}>Tu vocación no era el papeleo.</div>
         <p style={{ fontSize: m ? 14 : 15, color: C.muted, lineHeight: 1.7, maxWidth: 520, margin: m ? "0 auto 32px" : "0 auto 44px" }}>
           Para psicólogos, fisioterapeutas, nutricionistas, logopedas y cualquier profesional sanitario que trabaje con pacientes.
         </p>
         <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginBottom: 32 }}>
-          <button onClick={() => setWaitlist(true)} style={{ background: C.accent, color: C.bone, border: "none", borderRadius: 10, padding: "14px 32px", width: m ? "100%" : "auto", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "'Manrope',sans-serif" }}>Solicitar acceso</button>
+          <button onClick={() => setWaitlist(true)} style={{ background: C.accent, color: C.bone, border: "none", borderRadius: 10, padding: "14px 32px", width: m ? "100%" : "auto", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "'Manrope',sans-serif" }}>{TXT.cta}</button>
           <button onClick={() => navigate("/demo")} style={{ background: "transparent", color: C.accent, border: `1px solid ${C.accent}`, borderRadius: 10, padding: "14px 28px", width: m ? "100%" : "auto", justifyContent: "center", fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "'Manrope',sans-serif", display: "inline-flex", alignItems: "center", gap: 10 }}>
             <span style={{ width: 20, height: 20, borderRadius: "50%", background: C.accent, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 9, color: C.bone }}>▶</span>
             Ver la app en directo
@@ -599,7 +605,7 @@ export default function Landing() {
               <div key={i} style={{ width: 28, height: 28, borderRadius: "50%", background: [C.accent,"#6B4A30","#9A7E68","#4A6438","#B8A898"][i], border: `2px solid ${C.bone}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: C.bone, marginLeft: i > 0 ? -8 : 0 }}>{l}</div>
             ))}
           </div>
-          <div style={{ fontSize: 13, color: C.ink }}><span style={{ fontWeight: 700 }}>Acceso anticipado abierto</span> · 3 meses gratis</div>
+          <div style={{ fontSize: 13, color: C.ink }}><span style={{ fontWeight: 700 }}>{TXT.insignia}</span> · 90 días gratis</div>
         </div>
       </div>
 

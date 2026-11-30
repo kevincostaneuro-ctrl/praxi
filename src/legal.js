@@ -9,9 +9,9 @@ export const EMAIL_CONTACTO = "contacto.praxiclinic@gmail.com";
 export const WEB = "www.praxiclinic.com";
 
 // Cambia la versión cada vez que modifiques el texto correspondiente
-export const VERSION_PRIVACIDAD = "2026-11-26";
-export const VERSION_TERMINOS = "2026-11-26";
-export const FECHA_TEXTOS = "26 de noviembre de 2026";
+export const VERSION_PRIVACIDAD = "2026-12-01";
+export const VERSION_TERMINOS = "2026-12-01";
+export const FECHA_TEXTOS = "1 de diciembre de 2026";
 
 // Ponlo a true cuando contrates el plan Pro de Supabase (copias diarias)
 export const COPIAS_SEGURIDAD = false;
@@ -34,9 +34,9 @@ export const SUBENCARGADOS = [
   },
   {
     nombre: "Sendinblue SAS (Brevo)",
-    servicio: "Envío de emails del servicio (confirmación de cuenta, recuperación de contraseña, invitaciones, avisos)",
+    servicio: "Envío de emails del servicio (confirmación de cuenta, recuperación de contraseña, invitaciones, avisos) y de los recordatorios de cita a pacientes, si la clínica los activa",
     ubicacion: "Francia (UE)",
-    datos: "Nombre y email de usuarios y de personas en la lista de espera. No recibe datos clínicos",
+    datos: "Nombre y email de usuarios y de personas en la lista de espera; en los recordatorios, nombre de pila y email del paciente, día y hora de la cita, nombre del profesional y enlace de videollamada. No recibe datos clínicos",
   },
   {
     nombre: "Anthropic, PBC",

@@ -73,7 +73,7 @@ export function Acceso({recuperando,onPasswordCambiada}){
     <CajaAcceso>
       <div style={{fontSize:22,fontFamily:"'Instrument Serif',serif",textAlign:"center",color:C.ink,marginBottom:invInfo&&modo==="alta"?8:22}}>{titulo}</div>
       {invInfo&&modo==="alta"&&<div style={{fontSize:13,color:C.walnut,textAlign:"center",marginBottom:22,lineHeight:1.5}}>Te han invitado a <strong>{invInfo.clinica}</strong>. Crea tu contraseña para entrar.</div>}
-      {!invInfo&&!inv&&modo==="alta"&&<div style={{fontSize:12,color:C.walnut,background:C.sand,borderRadius:8,padding:"9px 12px",marginBottom:18,lineHeight:1.5}}>Praxi está en acceso anticipado: para crear tu clínica necesitarás un <strong>código de acceso</strong>. Si no lo tienes, <a href="/" style={{color:C.accent}}>apúntate a la lista de espera</a>. Si te ha invitado tu clínica, usa el enlace de la invitación.</div>}
+      {!invInfo&&!inv&&modo==="alta"&&<div style={{fontSize:12,color:C.walnut,background:C.sand,borderRadius:8,padding:"9px 12px",marginBottom:18,lineHeight:1.5}}>Abrimos en enero. Hasta entonces, para crear tu clínica necesitas un <strong>código de acceso</strong>. Si no lo tienes, <a href="/" style={{color:C.accent}}>apúntate a la lista de espera</a>. Si te ha invitado tu clínica, usa el enlace de la invitación.</div>}
       <div style={{display:"flex",flexDirection:"column",gap:14}}>
         {modo!=="nueva"&&<div><label style={st.label}>Email</label>
           <input style={st.input} type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" autoFocus={!invInfo} readOnly={!!invInfo&&modo==="alta"} onKeyDown={enter}/>
@@ -132,7 +132,7 @@ export function Onboarding({session,onListo}){
         <div><label style={st.label}>Tu nombre y apellidos</label><input style={st.input} value={form.nombre} onChange={f("nombre")} autoFocus={!!invInfo}/></div>
         <div><label style={st.label}>Especialidad (opcional)</label><input style={st.input} value={form.especialidad} onChange={f("especialidad")}/></div>
         {!invInfo&&<div><label style={st.label}>Código de acceso</label><input style={{...st.input,textTransform:"uppercase"}} value={form.codigo} onChange={f("codigo")} onKeyDown={e=>e.key==="Enter"&&!cargando&&enviar()}/>
-          <div style={{fontSize:12,color:C.muted,marginTop:6,lineHeight:1.5}}>Praxi está en acceso anticipado. ¿No tienes código? <a href="/" style={{color:C.accent}}>Apúntate a la lista de espera</a>.</div></div>}
+          <div style={{fontSize:12,color:C.muted,marginTop:6,lineHeight:1.5}}>Abrimos en enero. ¿No tienes código? <a href="/" style={{color:C.accent}}>Apúntate a la lista de espera</a>.</div></div>}
         {!invInfo&&<label style={{display:"flex",gap:10,alignItems:"flex-start",fontSize:12.5,color:C.text,lineHeight:1.5,cursor:"pointer"}}>
           <input type="checkbox" checked={aceptaTerminos} onChange={e=>setAceptaTerminos(e.target.checked)} style={{marginTop:2,accentColor:C.accent,width:16,height:16,flexShrink:0}}/>
           <span>Acepto los <a href="/terminos" target="_blank" rel="noreferrer" style={{color:C.accent}}>Términos del servicio</a> y el <a href="/terminos#encargo" target="_blank" rel="noreferrer" style={{color:C.accent}}>Contrato de encargo del tratamiento</a>, en nombre propio o de la clínica que represento.</span>

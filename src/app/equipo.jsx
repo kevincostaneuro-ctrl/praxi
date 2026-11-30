@@ -68,6 +68,7 @@ export function EquipoPanel({onClinica,plan,suscripcion,abrirPlanes,clinica,miem
     const e=email.trim().toLowerCase();
     if(!/^\S+@\S+\.\S+$/.test(e)){setErr("Escribe un email válido.");return;}
     if(miembros.some(m=>m.email===e)){setErr("Esa persona ya forma parte de la clínica.");return;}
+    if(plan?.soloLectura){setErr("Tu clínica está en solo lectura: elige un plan para invitar a más profesionales.");return;}
     const ocupados=miembros.filter(m=>m.activo).length+invs.length;
     if(plan?.maxProfesionales&&ocupados>=plan.maxProfesionales){setErr(plan.plan==="clinica"?`Tu plan Clínica incluye ${plan.maxProfesionales} profesionales. Para añadir más (19 €/mes cada uno), escríbenos a ${EMAIL_CONTACTO}.`:"Tu plan es para un solo profesional. Pasa al plan Clínica para trabajar en equipo.");return;}
     setEnviando(true);
@@ -93,7 +94,7 @@ export function EquipoPanel({onClinica,plan,suscripcion,abrirPlanes,clinica,miem
       <div style={{fontSize:36,fontWeight:400,fontFamily:"'Instrument Serif',serif",letterSpacing:"-0.02em"}}>Equipo</div>
       <div style={{color:C.muted,fontSize:13,marginTop:2,marginBottom:20}}>{clinica?.nombre} · {miembros.filter(m=>m.activo).length} miembros activos</div>
 
-      <div style={{marginBottom:16}}><TuPlan key={abrirPlanes?"abierto":"cerrado"} plan={plan} suscripcion={suscripcion} abrir={abrirPlanes} patients={patients} citas={citas} demo={demo}/></div>
+      <div style={{marginBottom:16}}><TuPlan key={abrirPlanes?"abierto":"cerrado"} clinica={clinica} nProfesionales={Math.max(1,miembros.filter(m=>m.activo).length)} plan={plan} suscripcion={suscripcion} abrir={abrirPlanes} patients={patients} citas={citas} demo={demo}/></div>
 
       <div style={{...st.card,padding:"18px 20px",marginBottom:16}}>
         <div style={{...seccion,marginBottom:12}}>Invitar a un profesional</div>
@@ -159,7 +160,7 @@ export function EquipoPanel({onClinica,plan,suscripcion,abrirPlanes,clinica,miem
           })}
         </div>
       )}
-      <ProteccionDatos clinica={clinica} miembros={miembros} demo={demo} onClinica={onClinica}/>
+      <ProteccionDatos plan={plan} clinica={clinica} miembros={miembros} demo={demo} onClinica={onClinica}/>
       <RegistroAccesos clinica={clinica} miembros={miembros} patients={patients} demo={demo}/>
       <DatosClinica clinica={clinica} miembros={miembros} patients={patients} citas={citas} demo={demo} bloquearDemo={bloquearDemo} onBorrada={onBorrada}/>
     </div>

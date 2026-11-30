@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../supabase.js";
 import { C, st } from "./estilos.js";
 import { Modal } from "./ui.jsx";
-import { PLANES, idsPacientesActivos } from "./plan.js";
+import { FUNDADOR_FECHA, FUNDADOR_PLAZAS, NORA_DIA, NORA_DIA_BASICO, PLANES, idsPacientesActivos, planesPosibles } from "./plan.js";
 
 const euros = n => `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")} €`;
 
@@ -37,10 +37,12 @@ export function BannerPlan({ plan, esAdmin, onVerPlanes }) {
 // ── Aviso cuando el plan no deja hacer un cambio ─────────────────────────────
 export function AvisoPlan({ tipo, esAdmin, onVerPlanes, onClose }) {
   const lectura = tipo === "lectura";
+  const informe = tipo === "informe";
   return (
-    <Modal title={lectura ? "Praxi está en solo lectura" : "Has llegado a 10 pacientes activos"} onClose={onClose} width={440}>
+    <Modal title={lectura ? "Praxi está en solo lectura" : informe ? "Informe mensual" : "Has llegado a 10 pacientes activos"} onClose={onClose} width={440}>
       <div style={{ fontSize: 14, color: C.text, lineHeight: 1.6 }}>
-        {lectura
+        {informe ? <>El informe mensual de actividad está incluido desde el plan Profesional.</>
+          : lectura
           ? <>Tu prueba gratuita ha terminado. Tus datos siguen aquí: puedes consultarlos, exportarlos y borrarlos cuando quieras. Para volver a crear y modificar, elige un plan.</>
           : <>El plan Básico incluye hasta 10 pacientes activos a la vez. Con Profesional no hay límite de pacientes.</>}
       </div>
@@ -54,14 +56,14 @@ export function AvisoPlan({ tipo, esAdmin, onVerPlanes, onClose }) {
 }
 
 // ── Tarjeta de un plan ───────────────────────────────────────────────────────
-function TarjetaPlan({ id, periodo, actual, destacado, cargando, onElegir }) {
+function TarjetaPlan({ id, periodo, actual, destacado, cargando, onElegir, bloqueo }) {
   const p = PLANES[id];
   const anual = periodo === "anual" && p.anual;
   const precio = anual ? p.anual : p.mensual;
   const puntos = {
-    basico: ["Hasta 10 pacientes activos", "Nora incluida, igual que en Profesional", "1 profesional"],
-    profesional: ["Pacientes ilimitados", "Nora incluida", "1 profesional"],
-    clinica: ["3 profesionales incluidos", `+${euros(p.extra || 19)}/mes por profesional extra`, "Agenda y equipo compartidos"],
+    basico: ["1 profesional · hasta 10 pacientes activos", `Nora: ${NORA_DIA_BASICO} consultas al día`, "Registro de accesos y exportación"],
+    profesional: ["1 profesional · pacientes ilimitados", `Nora: ${NORA_DIA} consultas al día`, "Informe mensual y recordatorios por email"],
+    clinica: ["3 profesionales incluidos", `+${euros(p.extra || 19)}/mes por profesional extra${periodo === "anual" ? " (190 €/año)" : ""}`, "Roles de equipo y agenda compartida"],
   }[id];
   return (
     <div style={{ background: destacado ? C.bone : "transparent", border: `1px solid ${destacado ? C.accent : C.border}`, borderRadius: 14, padding: "16px 16px 14px", display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
@@ -77,30 +79,31 @@ function TarjetaPlan({ id, periodo, actual, destacado, cargando, onElegir }) {
       <ul style={{ margin: 0, paddingLeft: 16, fontSize: 12, color: C.text, lineHeight: 1.7, flex: 1 }}>{puntos.map(t => <li key={t}>{t}</li>)}</ul>
       {actual
         ? <div style={{ ...st.badge(C.green, C.gD), textAlign: "center" }}>Tu plan actual</div>
+        : bloqueo ? <div style={{ fontSize: 11.5, color: C.muted, textAlign: "center", lineHeight: 1.4 }}>{bloqueo}</div>
         : <button style={{ ...st.btn(destacado ? "primary" : "sm"), padding: "8px 12px", background: destacado ? C.accent : C.clay, opacity: cargando ? 0.6 : 1 }} disabled={!!cargando} onClick={() => onElegir(id)}>{cargando === id ? "Abriendo…" : "Elegir"}</button>}
     </div>
   );
 }
 
 // ── Fundador: opción exclusiva aparte, con el cupo de plazas ─────────────────
-export function OpcionFundador({ ocupadas, actual, cargando, onElegir }) {
-  const total = 100;
+export function OpcionFundador({ ocupadas, plaza, actual, cargando, onElegir, bloqueo }) {
+  const total = FUNDADOR_PLAZAS;
   const n = Math.min(total, Math.max(0, ocupadas ?? 0));
   const quedan = total - n;
-  const agotado = quedan <= 0;
+  const agotado = !plaza;
   return (
     <div style={{ marginTop: 14, background: `linear-gradient(135deg, ${C.bone}, ${C.amD})`, border: `1px solid ${C.accent}`, borderRadius: 16, padding: "18px 20px", display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
       <div style={{ flex: "1 1 260px", minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 700, color: C.accent }}>Opción exclusiva</span>
-          <span style={st.badge(C.walnut, C.bone)}>Hasta el 31 de marzo de 2027</span>
+          <span style={st.badge(C.green, C.gD)}>Tu cuenta tiene la plaza nº {plaza}</span>
         </div>
         <div style={{ fontSize: 22, fontFamily: "'Instrument Serif',serif", color: C.ink, marginTop: 6 }}>Plan Fundador · Profesional por 15 €/mes</div>
-        <div style={{ fontSize: 12, color: C.text, marginTop: 4, lineHeight: 1.6 }}>Todo lo de Profesional con el precio congelado para siempre mientras mantengas la suscripción. Solo para las 100 primeras cuentas.</div>
+        <div style={{ fontSize: 12, color: C.text, marginTop: 4, lineHeight: 1.6 }}>Todo lo de Profesional por 15 €/mes mientras tu suscripción siga activa sin interrupción. Para las 100 primeras cuentas creadas hasta el {FUNDADOR_FECHA}, incluido.</div>
         <div style={{ marginTop: 12 }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: C.walnut, marginBottom: 6 }}>
             <span><b style={{ color: C.ink }}>{n}</b> de {total} plazas ocupadas</span>
-            <span style={{ color: quedan <= 15 ? C.red : C.walnut, fontWeight: 600 }}>{agotado ? "Agotado" : `Quedan ${quedan}`}</span>
+            <span style={{ color: quedan <= 15 ? C.red : C.walnut, fontWeight: 600 }}>{quedan <= 0 ? "Completo" : `Quedan ${quedan}`}</span>
           </div>
           <div style={{ height: 8, background: C.sand, borderRadius: 4, overflow: "hidden" }}>
             <div style={{ width: `${n}%`, minWidth: n ? 6 : 0, height: 8, background: `linear-gradient(90deg, ${C.aL}, ${C.accent})`, borderRadius: 4, transition: "width 600ms ease" }} />
@@ -111,14 +114,15 @@ export function OpcionFundador({ ocupadas, actual, cargando, onElegir }) {
         <div style={{ color: C.ink }}><span style={{ fontSize: 34, fontFamily: "'Instrument Serif',serif" }}>15 €</span><span style={{ fontSize: 12, color: C.muted }}> /mes</span></div>
         <div style={{ fontSize: 11, color: C.muted, textDecoration: "line-through" }}>24 €/mes</div>
         {actual ? <div style={{ ...st.badge(C.green, C.gD), marginTop: 8 }}>Tu plan actual</div>
-          : <button style={{ ...st.btn(), marginTop: 8, opacity: cargando || agotado ? 0.6 : 1 }} disabled={!!cargando || agotado} onClick={onElegir}>{cargando === "fundador" ? "Abriendo…" : agotado ? "Plazas agotadas" : "Quiero ser fundador"}</button>}
+          : bloqueo ? <div style={{ fontSize: 11.5, color: C.muted, marginTop: 8, maxWidth: 200 }}>{bloqueo}</div>
+          : <button style={{ ...st.btn(), marginTop: 8, opacity: cargando || agotado ? 0.6 : 1 }} disabled={!!cargando || agotado} onClick={onElegir}>{cargando === "fundador" ? "Abriendo…" : "Quiero ser fundador"}</button>}
       </div>
     </div>
   );
 }
 
 // ── Tu plan (Equipo) ─────────────────────────────────────────────────────────
-export function TuPlan({ plan, suscripcion, patients, citas, demo, abrir = false }) {
+export function TuPlan({ plan, suscripcion, patients, citas, demo, abrir = false, clinica, nProfesionales = 1 }) {
   const [periodo, setPeriodo] = useState("mensual");
   const [cargando, setCargando] = useState(null);
   const [error, setError] = useState("");
@@ -127,13 +131,16 @@ export function TuPlan({ plan, suscripcion, patients, citas, demo, abrir = false
   const nActivos = patients.filter(p => activos.has(String(p.id))).length;
   const pagando = suscripcion && ["activa", "impagada"].includes(suscripcion.estado) && suscripcion.stripe_subscription_id;
   const cortesia = suscripcion?.estado === "cortesia";
-  const [fundadorAbierto] = useState(() => Date.now() < new Date("2027-04-01T00:00:00+02:00").getTime());
+  // Fundador: la plaza se asigna al crear la cuenta (hasta el 31-03-2027, máx. 100)
+  const plazaFundador = demo ? 37 : clinica?.fundador_plaza;
   const [fundadores, setFundadores] = useState(null);
   useEffect(() => {
-    if (!verPlanes || !fundadorAbierto) return;
+    if (!verPlanes || !plazaFundador) return;
     if (demo) { setFundadores(37); return; }
     supabase.rpc("plazas_fundador").then(({ data }) => setFundadores(typeof data === "number" ? data : 0), () => setFundadores(0));
-  }, [verPlanes, fundadorAbierto, demo]);
+  }, [verPlanes, plazaFundador, demo]);
+  const posibles = planesPosibles(nProfesionales);
+  const bloqueoEquipo = id => posibles.includes(id) ? null : `Tienes ${nProfesionales} profesionales activos: elige Clínica.`;
 
   const ejecutar = async (cuerpo, marca) => {
     if (demo) { setError("En la demo no se puede contratar un plan."); return; }
@@ -179,12 +186,13 @@ export function TuPlan({ plan, suscripcion, patients, citas, demo, abrir = false
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 10 }}>
           {planes.filter(id => periodo === "mensual" || PLANES[id].anual).map(id => (
-            <TarjetaPlan key={id} id={id} periodo={periodo} actual={plan.plan === id} destacado={id === "profesional"} cargando={cargando} onElegir={id => ejecutar({ accion: "elegir", plan: id, periodo: PLANES[id].anual ? periodo : "mensual" }, id)} />
+            <TarjetaPlan key={id} id={id} periodo={periodo} actual={plan.plan === id} bloqueo={bloqueoEquipo(id)} destacado={id === (nProfesionales > 1 ? "clinica" : "profesional")} cargando={cargando} onElegir={id => ejecutar({ accion: "elegir", plan: id, periodo: PLANES[id].anual ? periodo : "mensual" }, id)} />
           ))}
         </div>
         {periodo === "anual" && <div style={{ fontSize: 11, color: C.muted, marginTop: 8 }}>Básico solo tiene pago mensual.</div>}
-        {fundadorAbierto && <OpcionFundador ocupadas={fundadores} actual={plan.plan === "fundador"} cargando={cargando} onElegir={() => ejecutar({ accion: "elegir", plan: "fundador", periodo: "mensual" }, "fundador")} />}
-        <div style={{ fontSize: 11, color: C.muted, marginTop: 10, lineHeight: 1.5 }}>El pago se hace en una página segura de Stripe. Tus datos clínicos nunca salen de Praxi.</div>
+        {nProfesionales > 3 && <div style={{ fontSize: 11.5, color: C.text, marginTop: 8 }}>Con {nProfesionales} profesionales, Clínica incluye 3 y se suman {nProfesionales - 3} × 19 €/mes (o 190 €/año cada uno con pago anual).</div>}
+        {plazaFundador && <OpcionFundador ocupadas={fundadores} plaza={plazaFundador} bloqueo={bloqueoEquipo("fundador")} actual={plan.plan === "fundador"} cargando={cargando} onElegir={() => ejecutar({ accion: "elegir", plan: "fundador", periodo: "mensual" }, "fundador")} />}
+        <div style={{ fontSize: 11, color: C.muted, marginTop: 10, lineHeight: 1.5 }}>El pago se hace en una página segura de Stripe: Praxi no ve ni guarda los datos de tu tarjeta.</div>
       </div>}
       {error && <div style={{ fontSize: 12, color: C.red, marginTop: 10 }}>{error}</div>}
     </div>

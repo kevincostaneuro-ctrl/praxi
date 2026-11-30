@@ -61,3 +61,103 @@ describe("Stripe", () => {
     expect(estadoDesdeStripe("canceled")).toBe("cancelada");
   });
 });
+
+// ── Condiciones unificadas ───────────────────────────────────────────────────
+import { PLANES, planesPosibles, tieneInforme, tieneRecordatorios } from "../src/app/plan.js";
+import { PRECIOS } from "../api/_pagos.js";
+import pago from "../api/pago.js";
+import recordatorios, { emailRecordatorio, mananaMadrid } from "../api/recordatorios.js";
+
+function resFalso() { const r = { status(c) { r.code = c; return r; }, setHeader() { return r; }, send(b) { r.body = JSON.parse(b); return r; } }; return r; }
+
+describe("precios y funciones por plan", () => {
+  it("Clínica 49 €/mes y 490 €/año en la app y en el cobro", () => {
+    expect([PLANES.clinica.mensual, PLANES.clinica.anual]).toEqual([49, 490]);
+    expect([PRECIOS.clinica.mensual, PRECIOS.clinica.anual]).toEqual([4900, 49000]);
+    expect(PRECIOS.clinica.anual).toBeLessThan(PRECIOS.clinica.mensual * 12);
+    expect([PRECIOS.extra.mensual, PRECIOS.extra.anual]).toEqual([1900, 19000]);
+  });
+  it("informe y recordatorios desde Profesional (y en la prueba)", () => {
+    expect(tieneInforme("basico")).toBe(false);
+    expect(["prueba", "profesional", "fundador", "clinica"].every(tieneInforme)).toBe(true);
+    expect(tieneRecordatorios("basico")).toBe(false);
+    expect(tieneRecordatorios("caducado")).toBe(false);
+  });
+  it("con más de un profesional solo se puede contratar Clínica", () => {
+    expect(planesPosibles(1)).toContain("profesional");
+    expect(planesPosibles(3)).toEqual(["clinica"]);
+  });
+});
+
+describe("cobro: fundador y equipo", () => {
+  const entorno = () => { process.env.STRIPE_SECRET_KEY = "sk_test_x"; process.env.SUPABASE_SERVICE_ROLE_KEY = "srv"; };
+  const fetchFalso = ({ plaza = null, miembros = 1 } = {}) => async (url, op = {}) => {
+    const json = d => ({ ok: true, status: 200, json: async () => d, text: async () => JSON.stringify(d) });
+    if (url.includes("/auth/v1/user")) return json({ id: "u1", email: "a@b.es" });
+    if (url.includes("/rest/v1/miembros?select=id,activo,rol")) return json([{ id: "m1", activo: true, rol: "admin", clinica_id: "c1" }]);
+    if (url.includes("/rest/v1/suscripciones")) return json([]);
+    if (url.includes("/rest/v1/clinicas")) return json([{ fundador_plaza: plaza }]);
+    if (url.includes("/rest/v1/miembros?clinica_id")) return json(Array.from({ length: miembros }, (_, i) => ({ id: i })));
+    if (url.includes("tax_rates")) return json(op.method === "GET" ? { data: [{ id: "txr_1", percentage: 21, inclusive: true, display_name: "IVA" }] } : { id: "txr_1" });
+    if (url.includes("checkout/sessions")) return json({ url: "https://checkout.stripe.test/s", cuerpo: op.body });
+    throw new Error("URL no esperada " + url);
+  };
+  const pedir = cuerpo => ({ method: "POST", headers: { authorization: "Bearer t" }, body: cuerpo });
+  it("sin plaza no se puede contratar Fundador", async () => {
+    entorno(); const res = resFalso();
+    await pago(pedir({ accion: "elegir", plan: "fundador" }), res, fetchFalso({ plaza: null }));
+    expect(res.code).toBe(400);
+  });
+  it("con plaza sí, aunque sea después de abril (no se mira la fecha del pago)", async () => {
+    entorno(); const res = resFalso();
+    await pago(pedir({ accion: "elegir", plan: "fundador" }), res, fetchFalso({ plaza: 37 }));
+    expect(res.code).toBe(200);
+  });
+  it("con 3 profesionales, Profesional se rechaza y Clínica se acepta", async () => {
+    entorno(); let res = resFalso();
+    await pago(pedir({ accion: "elegir", plan: "profesional" }), res, fetchFalso({ miembros: 3 }));
+    expect(res.code).toBe(400);
+    res = resFalso();
+    await pago(pedir({ accion: "elegir", plan: "clinica", periodo: "anual" }), res, fetchFalso({ miembros: 5 }));
+    expect(res.code).toBe(200);
+  });
+});
+
+describe("recordatorios por email (de principio a fin, con datos ficticios)", () => {
+  it("mañana se calcula en hora de Madrid", () => {
+    expect(mananaMadrid(new Date("2026-12-31T23:30:00Z"))).toBe("2027-01-02");
+    expect(mananaMadrid(new Date("2026-12-10T10:00:00Z"))).toBe("2026-12-11");
+  });
+  it("el email no lleva nada clínico", () => {
+    const e = emailRecordatorio({ nombre: "Lucía", fecha: "2026-12-11", hora: "17:00", profesional: "Laura Martín", enlace: "https://meet.example/abc" });
+    expect(e.asunto).toBe("Recordatorio de tu cita de mañana a las 17:00");
+    expect(e.texto).toContain("viernes 11 de diciembre");
+    expect(e.texto).toContain("https://meet.example/abc");
+    expect(e.texto).not.toMatch(/sesión|terapia|psicolog|diagn|motivo/i);
+  });
+  it("envía por Brevo, apunta el envío y rechaza llamadas sin clave", async () => {
+    Object.assign(process.env, { CRON_SECRET: "cron", BREVO_API_KEY: "brevo", BREVO_REMITENTE: "avisos@praxiclinic.com", SUPABASE_SERVICE_ROLE_KEY: "srv" });
+    const llamadas = [];
+    const f = async (url, op = {}) => {
+      llamadas.push({ url, cuerpo: op.body ? JSON.parse(op.body) : null });
+      const ok = d => ({ ok: true, status: 200, json: async () => d, text: async () => (d == null ? "" : JSON.stringify(d)) });
+      if (url.endsWith("/rpc/citas_para_recordar")) return ok([
+        { clinica_id: "c1", cita_id: 1, fecha: "2026-12-11", hora: "17:00", email: "lucia@ejemplo.es", nombre: "Lucía", profesional: "Laura Martín", email_profesional: "laura@ejemplo.es", enlace: null },
+        { clinica_id: "c1", cita_id: 2, fecha: "2026-12-11", hora: "18:00", email: "no-es-un-email", nombre: "X", profesional: "Laura Martín" },
+      ]);
+      if (url.includes("api.brevo.com")) return ok({ messageId: "m1" });
+      if (url.endsWith("/rest/v1/recordatorios_enviados")) return ok(null);
+      throw new Error("URL no esperada " + url);
+    };
+    const sin = resFalso();
+    await recordatorios({ headers: {} }, sin, f);
+    expect(sin.code).toBe(401);
+    const res = resFalso();
+    await recordatorios({ headers: { authorization: "Bearer cron" } }, res, f, new Date("2026-12-10T17:00:00Z"));
+    expect(res.body).toEqual({ dia: "2026-12-11", enviados: 1, fallos: 0 });
+    const brevo = llamadas.find(l => l.url.includes("brevo"));
+    expect(brevo.cuerpo.to).toEqual([{ email: "lucia@ejemplo.es" }]);
+    expect(brevo.cuerpo.replyTo.email).toBe("laura@ejemplo.es");
+    expect(llamadas.find(l => l.url.endsWith("recordatorios_enviados")).cuerpo).toEqual({ clinica_id: "c1", cita_id: 1, fecha_cita: "2026-12-11" });
+  });
+});

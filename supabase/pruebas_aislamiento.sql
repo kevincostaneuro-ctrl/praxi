@@ -3,7 +3,7 @@
 -- Crea dos clínicas ficticias con usuarios, pacientes y citas, comprueba quién puede
 -- ver y tocar qué, y al final lo DESHACE TODO: el script termina siempre con un
 -- «error» que muestra el resultado; ese error es lo que obliga a deshacer los cambios.
--- Requiere 09_suscripciones.sql y 10_seguridad.sql.
+-- Requiere 09_suscripciones.sql, 10_seguridad.sql y 11_condiciones.sql.
 -- Uso: Supabase → SQL Editor → pegar → Run. Leer el mensaje «RESULTADO: …».
 -- Ejecutarlo después de cada cambio en permisos o tablas.
 -- ═════════════════════════════════════════════════════════════════════════════
@@ -125,7 +125,23 @@ begin
   ok := false;
   begin insert into pacientes (clinica_id, id, datos) values (cc, 900098, '{}'); exception when others then ok := true; end;
   total := total + 1; if ok then bien := bien + 1; else fallos := fallos || ' [18 la clínica caducada puede crear pacientes]'; end if;
+  ok := false;
+  begin insert into tareas (clinica_id, id, datos) values (cc, 900097, '{}'); exception when others then ok := true; end;
+  total := total + 1; if ok then bien := bien + 1; else fallos := fallos || ' [19 la clínica caducada puede crear tareas]'; end if;
+  update clinicas set config = '{"x":1}' where id = cc;
+  get diagnostics n = row_count;
+  total := total + 1; if n = 0 then bien := bien + 1; else fallos := fallos || ' [20 la clínica caducada cambia su configuración]'; end if;
+  delete from pacientes where clinica_id = cc;
+  get diagnostics n = row_count;
+  total := total + 1; if n = 1 then bien := bien + 1; else fallos := fallos || ' [21 la clínica caducada no puede borrar]'; end if;
   execute 'reset role';
+
+  -- ── Fundador: las clínicas nuevas reciben plaza por orden de registro ──────
+  select count(*) into n from clinicas where id in (ca, cb) and fundador_plaza is not null;
+  total := total + 1;
+  if n = 2 or (select max(fundador_plaza) from clinicas) >= 100 then bien := bien + 1; else fallos := fallos || ' [22 una clínica nueva no recibe plaza de fundador]'; end if;
+  select count(*) into n from clinicas where fundador_plaza is not null;
+  total := total + 1; if n <= 100 then bien := bien + 1; else fallos := fallos || ' [23 más de 100 plazas de fundador]'; end if;
 
   -- ── Resultado (y se deshace todo) ─────────────────────────────────────────
   raise exception 'RESULTADO: % de % pruebas superadas.%', bien, total,
