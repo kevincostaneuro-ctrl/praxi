@@ -51,7 +51,7 @@ export default async function handler(req, res, fetchImpl = fetch) {
     const miembros = await supabaseServicio(`miembros?clinica_id=eq.${yo.clinicaId}&activo=eq.true&select=id`, { fetchImpl });
     const activos = (miembros || []).length;
     if (plan !== "clinica" && activos > 1) return responder(res, 400, { error: `Tu clínica tiene ${activos} profesionales activos: elige el plan Clínica.` });
-    const extra = plan === "clinica" ? Math.max(0, activos - 3) : 0;
+    if (plan === "clinica" && activos > 10) return responder(res, 400, { error: `Tu clínica tiene ${activos} profesionales activos. El plan Clínica incluye hasta 10: escríbenos y lo vemos.` });
     const iva = await ivaIncluido(fetchImpl);
     const intervalo = periodo === "anual" ? "year" : "month";
     const linea = (p, cantidad, tipo) => ({
@@ -59,8 +59,7 @@ export default async function handler(req, res, fetchImpl = fetch) {
       quantity: cantidad, tax_rates: { 0: iva },
     });
     const lineas = { 0: linea(precio, 1, plan) };
-    if (extra > 0) lineas[1] = linea(PRECIOS.extra, extra, "extra");
-    const metadata = { clinica_id: yo.clinicaId, plan, periodo, extra };
+    const metadata = { clinica_id: yo.clinicaId, plan, periodo };
     const sesion = await stripe("checkout/sessions", { fetchImpl, datos: {
       mode: "subscription",
       line_items: lineas,

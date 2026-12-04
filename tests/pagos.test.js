@@ -26,8 +26,8 @@ describe("estadoPlan", () => {
     const fuera = estadoPlan({ clinica, suscripcion: { plan: "profesional", estado: "impagada", fin_periodo: new Date(ahora - 20 * DIA).toISOString() }, ahora });
     expect(fuera.plan).toBe("caducado");
   });
-  it("Clínica: 3 profesionales más los extra", () => {
-    expect(estadoPlan({ clinica: {}, suscripcion: { plan: "clinica", estado: "activa", profesionales_extra: 2 }, ahora }).maxProfesionales).toBe(5);
+  it("Clínica: hasta 10 profesionales con precio fijo", () => {
+    expect(estadoPlan({ clinica: {}, suscripcion: { plan: "clinica", estado: "activa" }, ahora }).maxProfesionales).toBe(10);
   });
 });
 
@@ -75,7 +75,7 @@ describe("precios y funciones por plan", () => {
     expect([PLANES.clinica.mensual, PLANES.clinica.anual]).toEqual([49, 490]);
     expect([PRECIOS.clinica.mensual, PRECIOS.clinica.anual]).toEqual([4900, 49000]);
     expect(PRECIOS.clinica.anual).toBeLessThan(PRECIOS.clinica.mensual * 12);
-    expect([PRECIOS.extra.mensual, PRECIOS.extra.anual]).toEqual([1900, 19000]);
+    expect(PRECIOS.extra).toBeUndefined();
   });
   it("informe y recordatorios desde Profesional (y en la prueba)", () => {
     expect(tieneInforme("basico")).toBe(false);
@@ -118,8 +118,11 @@ describe("cobro: fundador y equipo", () => {
     await pago(pedir({ accion: "elegir", plan: "profesional" }), res, fetchFalso({ miembros: 3 }));
     expect(res.code).toBe(400);
     res = resFalso();
-    await pago(pedir({ accion: "elegir", plan: "clinica", periodo: "anual" }), res, fetchFalso({ miembros: 5 }));
+    await pago(pedir({ accion: "elegir", plan: "clinica", periodo: "anual" }), res, fetchFalso({ miembros: 10 }));
     expect(res.code).toBe(200);
+    res = resFalso();
+    await pago(pedir({ accion: "elegir", plan: "clinica" }), res, fetchFalso({ miembros: 11 }));
+    expect(res.code).toBe(400);
   });
 });
 

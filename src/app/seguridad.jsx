@@ -157,7 +157,7 @@ export function NuevosTerminos({ version, onAceptados, onLuego }) {
       <div style={{ fontSize: 14, color: C.text, lineHeight: 1.65 }}>
         Como administrador de la clínica, necesitamos que aceptes la nueva versión de los <a href="/terminos" target="_blank" rel="noreferrer" style={{ color: C.accent }}>Términos y el contrato de encargo del tratamiento</a>. Los cambios principales:
         <ul style={{ margin: "10px 0", paddingLeft: 20 }}>
-          <li>Precios y planes (Clínica pasa a 49 €/mes o 490 €/año), 90 días de prueba gratuita y qué pasa al terminar (solo lectura, con exportación siempre disponible).</li>
+          <li>Precios y planes (Clínica: 49 €/mes o 490 €/año, precio fijo hasta 10 profesionales), 90 días de prueba gratuita y qué pasa al terminar (solo lectura, con exportación siempre disponible).</li>
           <li>Condiciones de Fundador: cuenta la fecha de creación de la cuenta.</li>
           <li>Verificación en dos pasos y cuánto se guarda el registro de accesos.</li>
           <li>Límites de Nora por plan y recordatorios de cita por email.</li>
