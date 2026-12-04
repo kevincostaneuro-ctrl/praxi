@@ -555,6 +555,57 @@ function useEsMovil(ancho = 720) {
   return m;
 }
 
+
+// Protección de datos: qué exige cada norma y qué hace praXi (sin prometer de más)
+const NORMAS = [
+  { ley: "RGPD · art. 9", titulo: "Datos de salud", exige: "Los datos de salud son una categoría especial y necesitan una protección reforzada.",
+    praxi: "La base de datos está cifrada y alojada en la Unión Europea (Fráncfort). Cada clínica está separada de las demás dentro de la propia base de datos: ninguna puede ver nada de otra." },
+  { ley: "RGPD · art. 28", titulo: "Contrato de encargo", exige: "Quien guarda datos por cuenta de un profesional debe firmar con él un contrato de encargo del tratamiento.",
+    praxi: "El contrato va incluido y se acepta al crear la cuenta, con fecha y usuario registrados. Puedes descargar tu copia en PDF cuando la necesites." },
+  { ley: "RGPD · art. 32", titulo: "Seguridad", exige: "Medidas técnicas adecuadas al riesgo: confidencialidad, control de acceso y capacidad de detectar accesos indebidos.",
+    praxi: "Cifrado en tránsito y en reposo, verificación en dos pasos, permisos por rol (cada profesional ve solo a sus pacientes) y un registro de accesos que nadie puede borrar. Comprobamos el aislamiento entre clínicas con pruebas automáticas." },
+  { ley: "RGPD · arts. 33 y 34", titulo: "Brechas de seguridad", exige: "Si una brecha supone un riesgo para las personas, hay que notificarla a la Agencia Española de Protección de Datos en 72 horas.",
+    praxi: "Nos comprometemos por contrato a avisarte en un máximo de 48 horas, con la información que necesitas para notificarla a tiempo. Tenemos un protocolo escrito y un registro de incidencias." },
+  { ley: "RGPD · arts. 15 a 20", titulo: "Derechos de tus pacientes", exige: "El paciente puede pedir acceder a sus datos, corregirlos, llevárselos o que se borren.",
+    praxi: "Puedes exportar la historia de cada paciente en PDF y todos los datos de tu consulta, en cualquier plan y en cualquier momento, y borrar lo que corresponda." },
+  { ley: "RGPD · arts. 44 a 46", titulo: "Inteligencia artificial", exige: "Si los datos salen de la Unión Europea, tiene que haber garantías adecuadas.",
+    praxi: "Nora sustituye el nombre del paciente por un alias antes de enviar nada. El proveedor de IA (Anthropic, EE. UU.) no usa esos datos para entrenar y los borra en un máximo de 30 días. Y si lo prefieres, puedes apagar Nora para toda tu clínica." },
+  { ley: "Ley 41/2002", titulo: "Historia clínica", exige: "La historia clínica debe estar completa, ser confidencial y conservarse al menos 5 años desde el alta.",
+    praxi: "Ficha estructurada por sesiones, acceso solo para los profesionales autorizados y exportación completa para que puedas conservarla durante el plazo que te obliga la ley." },
+  { ley: "LOPDGDD · LO 3/2018", titulo: "Confidencialidad", exige: "Todas las personas que intervienen en el tratamiento tienen deber de confidencialidad, también después.",
+    praxi: "Tenemos un registro de actividades de tratamiento y un compromiso de confidencialidad: no accedemos a datos clínicos salvo que tu clínica nos lo pida por escrito para resolver una incidencia, y lo dejamos anotado." },
+];
+
+function Proteccion({ m }) {
+  return (
+    <section id="rgpd" style={{ background: C.bone, borderTop: `1px solid ${C.border}`, borderBottom: `1px solid ${C.border}`, padding: m ? "48px 16px" : "80px 48px", marginBottom: m ? 60 : 90 }}>
+      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+        <div style={{ textAlign: "center", marginBottom: m ? 28 : 48 }}>
+          <div style={{ fontSize: 10, color: C.accent, textTransform: "uppercase", letterSpacing: "0.15em", fontWeight: 600, marginBottom: 12 }}>Protección de datos</div>
+          <h2 style={{ fontFamily: "'Playfair Display',serif", fontWeight: 400, fontSize: m ? 22 : 26, color: C.ink, margin: "0 0 14px", letterSpacing: "-0.3px" }}>Tus pacientes te confían su salud. Tú nos confías sus datos.</h2>
+          <p style={{ fontSize: 14, color: C.text, lineHeight: 1.7, maxWidth: 640, margin: "0 auto" }}>Tú eres el responsable de los datos de tus pacientes y praXi los trata por encargo tuyo. Esto es lo que exige la ley y lo que hacemos para que puedas cumplirla.</p>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: m ? "1fr" : "repeat(2,1fr)", gap: m ? 14 : 20 }}>
+          {NORMAS.map(n => (
+            <div key={n.titulo} style={{ background: "#fff", border: `1px solid ${C.border}`, borderRadius: 14, padding: m ? "18px 18px" : "22px 24px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
+                <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 18, color: C.ink }}>{n.titulo}</div>
+                <span style={{ fontSize: 11, fontWeight: 600, color: C.accent, background: C.bg, border: `1px solid ${C.border}`, borderRadius: 999, padding: "3px 10px", whiteSpace: "nowrap" }}>{n.ley}</span>
+              </div>
+              <div style={{ fontSize: 12.5, color: C.muted, lineHeight: 1.6, marginBottom: 10 }}><span style={{ fontWeight: 600, color: C.walnut }}>Qué exige: </span>{n.exige}</div>
+              <div style={{ fontSize: 13.5, color: C.text, lineHeight: 1.65 }}><span style={{ fontWeight: 600, color: C.green }}>Qué hace praXi: </span>{n.praxi}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ marginTop: m ? 24 : 32, textAlign: "center", fontSize: 13, color: C.text, lineHeight: 1.8 }}>
+          Léelo con detalle: <a href="/terminos#encargo" style={{ color: C.accent }}>contrato de encargo</a> · <a href="/terminos#medidas" style={{ color: C.accent }}>medidas de seguridad</a> · <a href="/terminos#subencargados" style={{ color: C.accent }}>proveedores que intervienen</a> · <a href="/privacidad" style={{ color: C.accent }}>política de privacidad</a>
+          <div style={{ fontSize: 12, color: C.muted, marginTop: 8, maxWidth: 640, marginLeft: "auto", marginRight: "auto" }}>praXi te da las herramientas para cumplir, pero la responsabilidad sobre los datos de tus pacientes sigue siendo tuya como profesional sanitario.</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Landing() {
   const navigate = useNavigate();
   const [waitlist, setWaitlist] = useState(false);
@@ -569,6 +620,7 @@ export default function Landing() {
         <Logo size={m ? 19 : 22} />
         <div style={{ display: "flex", gap: m ? 8 : 32, alignItems: "center" }}>
           {!m && <a href="#features" style={{ fontSize: 13, color: C.muted, textDecoration: "none" }}>Funcionalidades</a>}
+          {!m && <a href="#rgpd" style={{ fontSize: 13, color: C.muted, textDecoration: "none" }}>Protección de datos</a>}
           {!m && <a href="#precios" style={{ fontSize: 13, color: C.muted, textDecoration: "none" }}>Precios</a>}
           <button onClick={() => navigate("/app")} style={{ background: "transparent", color: C.accent, border: `1px solid ${C.accent}`, borderRadius: 8, padding: m ? "7px 11px" : "7px 18px", fontSize: m ? 12 : 13, whiteSpace: "nowrap", fontWeight: 600, cursor: "pointer", fontFamily: "'Manrope',sans-serif" }}>Iniciar sesión</button>
           <button onClick={() => setWaitlist(true)} style={{ background: C.accent, color: C.bone, border: "none", borderRadius: 8, padding: m ? "8px 11px" : "8px 20px", fontSize: m ? 12 : 13, whiteSpace: "nowrap", fontWeight: 600, cursor: "pointer", fontFamily: "'Manrope',sans-serif" }}>{TXT.cta}</button>
@@ -630,6 +682,9 @@ export default function Landing() {
           ))}
         </div>
       </section>
+
+      {/* PROTECCIÓN DE DATOS */}
+      <Proteccion m={m} />
 
       {/* PRECIOS */}
       <Precios m={m} onEmpezar={() => setWaitlist(true)} />
