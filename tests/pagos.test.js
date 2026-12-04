@@ -164,3 +164,22 @@ describe("recordatorios por email (de principio a fin, con datos ficticios)", ()
     expect(llamadas.find(l => l.url.endsWith("recordatorios_enviados")).cuerpo).toEqual({ clinica_id: "c1", cita_id: 1, fecha_cita: "2026-12-11" });
   });
 });
+
+import { filasResumen, csvResumen } from "../src/app/facturas.jsx";
+describe("resumen de cobros para la gestoría", () => {
+  const pacientes = [
+    { nombre: "Ana", apellidos: "Vega", dni: "12345678Z", sesiones: [{ fecha: "2027-01-10", pago: 60, pagado: true }, { fecha: "2027-02-01", pago: 60, pagado: false }] },
+    { nombre: "Luis", apellidos: "Mora; Díaz", sesiones: [{ fecha: "2027-01-03", pago: 55.5, pagado: false }] },
+  ];
+  it("filtra por mes y ordena por fecha", () => {
+    const f = filasResumen(pacientes, "2027-01");
+    expect(f.map(x => x.paciente)).toEqual(["Luis Mora; Díaz", "Ana Vega"]);
+  });
+  it("genera CSV con BOM, separador ; y sin número de factura", () => {
+    const csv = csvResumen(filasResumen(pacientes, "2027-01"), "Exenta");
+    expect(csv.startsWith("﻿")).toBe(true);
+    expect(csv).toContain('"Luis Mora; Díaz"');
+    expect(csv).toContain("55,50");
+    expect(csv.toLowerCase()).not.toContain("factura");
+  });
+});

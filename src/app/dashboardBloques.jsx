@@ -33,11 +33,11 @@ export function PrimerosPasos({ clinica, yo, esAdmin, demo, patients, citas, onI
     { t: "Crea tu cuenta y tu clínica", hecho: true },
     esAdmin && { t: "Define tu horario y los tipos de cita", hecho: demo || !!clinica?.config?.horario, accion: "Configurar", ir: () => onIr("configuracion") },
     { t: "Guarda tu enlace de videollamada (Zoom, Meet, Teams…)", hecho: !!yo?.enlace_videollamada, accion: "Añadir enlace", ir: onVideo },
-    { t: "Rellena tus datos de facturación", hecho: !!(df.nombre && df.nif), accion: "Rellenar", ir: () => onIr("facturas") },
+    { t: "Rellena tus datos fiscales", hecho: !!(df.nombre && df.nif), accion: "Rellenar", ir: () => onIr("facturas") },
     { t: "Da de alta a tu primer paciente", hecho: patients.length > 0, accion: "Nuevo paciente", ir: onNuevoPaciente },
     { t: "Crea su primera cita y confírmala por WhatsApp", hecho: citas.length > 0, accion: "Nueva cita", ir: onNuevaCita },
     { t: "Registra tu primera sesión en la historia clínica", hecho: patients.some(p => (p.sesiones || []).length > 0), accion: "Ir a pacientes", ir: () => onIr("pacientes") },
-    { t: "Genera tu primera factura en PDF", hecho: leerMarca(MARCA_FACTURA), accion: "Ir a facturas", ir: () => onIr("facturas") },
+    { t: "Descarga tu primer resumen de cobros para tu gestoría", hecho: leerMarca(MARCA_FACTURA), accion: "Ir al resumen", ir: () => onIr("facturas") },
     { t: "Explora la biblioteca de recursos", hecho: leerMarca(MARCA_RECURSOS), accion: "Ver recursos", ir: () => onIr("recursos") },
     { t: "Lee la guía «Cómo abrir tu consulta»", hecho: leerMarca(MARCA_GUIA), accion: "Abrir guía", ir: () => { ponerMarca(MARCA_GUIA); window.open(URL_GUIA, "_blank", "noopener"); refrescar(n => n + 1); } },
   ].filter(Boolean);
@@ -146,7 +146,7 @@ export function CobrosPendientes({ patients, setPatients, onIr }) {
             </div>
             <div style={{ fontSize: 13, fontWeight: 700, color: C.walnut, minWidth: 48, textAlign: "right" }}>{Number(s.pago).toLocaleString("es-ES")} €</div>
             <div style={{ display: "flex", gap: 6 }}>
-              <button style={btnSuave} onClick={() => setFactura({ p, s })}>Factura</button>
+              <button style={btnSuave} onClick={() => setFactura({ p, s })}>Justificante</button>
               <button style={{ ...st.btn("sm"), background: C.gD, color: C.green }} onClick={() => cobrar(p.id, s.id)}>Cobrada</button>
             </div>
           </Linea>
@@ -156,8 +156,7 @@ export function CobrosPendientes({ patients, setPatients, onIr }) {
       {factura && (() => {
         const pa = patients.find(x => x.id === factura.p.id) || factura.p;
         const se = (pa.sesiones || []).find(x => x.id === factura.s.id) || factura.s;
-        return <GenerarFacturaModal patient={pa} sesion={se} onClose={() => setFactura(null)}
-          onGuardarNumero={n => setPatients(ps => ps.map(x => x.id === pa.id ? { ...x, sesiones: x.sesiones.map(y => y.id === se.id ? { ...y, factura: n } : y) } : x))} />;
+        return <GenerarFacturaModal patient={pa} sesion={se} onClose={() => setFactura(null)} />;
       })()}
     </div>
   );

@@ -15,7 +15,7 @@ const FEATURES = [
   { icon: "📆", title: "Agenda con videollamada", desc: "Vista de día, semana y mes. Cada profesional guarda su enlace de Zoom, Meet o Teams y aparece solo en cada cita." },
   { icon: "📋", title: "Ficha clínica estructurada", desc: "Historia clínica, formulación, evolución por sesión, pruebas y objetivos terapéuticos." },
   { icon: "💬", title: "Confirmación por WhatsApp", desc: "Al crear la cita, envías al paciente la fecha, la hora y el enlace con un clic. Sin datos clínicos." },
-  { icon: "🧾", title: "Facturas en PDF", desc: "Facturas editables con tus datos, IRPF e IVA o exención, y control de cobros." },
+  { icon: "🧾", title: "Resumen de cobros para tu gestoría", desc: "Controla lo cobrado y lo pendiente, entrega justificantes de pago y descarga cada mes, en Excel o PDF, todo lo que necesita tu gestoría para hacer tus facturas." },
   { icon: "👥", title: "Equipos con permisos", desc: "Cada profesional ve solo a sus pacientes; el administrador gestiona el equipo y la agenda conjunta." },
   { icon: "📚", title: "Biblioteca de recursos", desc: "Más de 50 recursos clínicos en PDF para pacientes y profesionales, por profesión y por tema." },
   { icon: "🔒", title: "Pensado para el RGPD", desc: "Base de datos cifrada en la UE, acceso por roles, registro de accesos y contrato de encargo incluido." },
@@ -125,7 +125,7 @@ function Demo() {
     dim:"#B8A898",green:"#4A6438",gD:"#E8EFE2",teal:"#4A7B6B",tD:"rgba(74,123,107,0.12)",
     amber:"#C48C2A",amD:"#FDF3DC",red:"#B85040",rD:"#FAEAE8"
   };
-  const nav = [["dashboard","▪ Dashboard"],["calendario","▪ Calendario"],["pacientes","▪ Pacientes"],["facturas","▪ Facturas"],["recursos","▪ Recursos"]];
+  const nav = [["dashboard","▪ Dashboard"],["calendario","▪ Calendario"],["pacientes","▪ Pacientes"],["facturas","▪ Cobros"],["recursos","▪ Recursos"]];
   const [fichaTab, setFichaTab] = useState("evolucion");
 
   const Card = ({children, style={}}) => <div style={{background:D.bone,borderRadius:12,border:`1px solid ${D.border}`,...style}}>{children}</div>;
@@ -397,7 +397,7 @@ function Demo() {
 
               {fichaTab==="sesiones"&&<Card style={{overflow:"hidden"}}>
                 <div style={{padding:"10px 14px",borderBottom:`1px solid ${D.border}`,background:D.sand}}><span style={{fontSize:9,color:D.walnut,textTransform:"uppercase",letterSpacing:"0.07em",fontWeight:600}}>Sesiones y pagos</span></div>
-                {[["1","2026-01-15",80,true,"FAC-101","Evaluación inicial"],["2","2026-02-01",80,true,"FAC-102","Psicoeducación ansiedad"],["3","2026-02-15",80,true,"FAC-103","Respiración diafragmática"],["4","2026-03-01",80,false,"FAC-104","Reestructuración cognitiva"]].map(([n,f,p,paid,fac,trab],i)=>(
+                {[["1","2026-01-15",80,true,"FAC-101","Evaluación inicial"],["2","2026-02-01",80,true,"FAC-102","Psicoeducación ansiedad"],["3","2026-02-15",80,true,"FAC-103","Respiración diafragmática"],["4","2026-03-01",80,false,"2 dic","Reestructuración cognitiva"]].map(([n,f,p,paid,fac,trab],i)=>(
                   <div key={i} style={{padding:"11px 14px",borderBottom:i<3?`1px solid ${D.border}`:"none",display:"grid",gridTemplateColumns:"30px 90px 1fr 70px 80px",gap:10,alignItems:"center"}}>
                     <div style={{fontSize:11,fontWeight:700,color:D.accent}}>{n}</div>
                     <div style={{fontSize:11,color:D.muted}}>{f}</div>
@@ -411,7 +411,7 @@ function Demo() {
 
             {/* ── FACTURAS ── */}
             {active==="facturas"&&<div>
-              <div style={{fontFamily:"'Instrument Serif',serif",fontSize:26,color:D.ink,marginBottom:18}}>Facturas</div>
+              <div style={{fontFamily:"'Instrument Serif',serif",fontSize:26,color:D.ink,marginBottom:18}}>Resumen de cobros</div>
               <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,marginBottom:16}}>
                 {[["Total cobrado","3.440€",D.green],["Pendiente de cobro","320€",D.amber],["Cobrado este mes","830€",D.accent]].map(([l,v,c],i)=>(
                   <Card key={i} style={{padding:"14px 18px"}}>
@@ -422,14 +422,14 @@ function Demo() {
               </div>
               <Card style={{overflow:"hidden"}}>
                 <div style={{display:"grid",gridTemplateColumns:"1fr 110px 70px 90px",padding:"10px 16px",borderBottom:`1px solid ${D.border}`,background:D.sand,fontSize:10,color:D.walnut,textTransform:"uppercase",letterSpacing:"0.07em",fontWeight:600}}>
-                  <div>Paciente</div><div>Factura</div><div>Importe</div><div>Estado</div>
+                  <div>Paciente</div><div>Sesión</div><div>Importe</div><div>Estado</div>
                 </div>
-                {[["María González López","FAC-104","80€",false],["Carlos Ruiz Martínez","FAC-203","80€",false],["Laura Sánchez Díaz","FAC-505","90€",false],["Ana Martínez Vega","FAC-303","80€",true],["Miguel García Blanco","FAC-804","80€",true],["Javier Fernández Mora","FAC-403","90€",true],["Elena Vidal Moreno","FAC-903","80€",true],["Pedro López Castillo","FAC-603","80€",true]].map(([n,f,imp,paid],i)=>(
+                {[["María González López","2 dic","80€",false],["Carlos Ruiz Martínez","2 dic","80€",false],["Laura Sánchez Díaz","1 dic","90€",false],["Ana Martínez Vega","28 nov","80€",true],["Miguel García Blanco","27 nov","80€",true],["Javier Fernández Mora","26 nov","90€",true],["Elena Vidal Moreno","25 nov","80€",true],["Pedro López Castillo","24 nov","80€",true]].map(([n,f,imp,paid],i)=>(
                   <div key={i} style={{display:"grid",gridTemplateColumns:"1fr 110px 70px 90px",padding:"11px 16px",borderBottom:i<7?`1px solid ${D.border}`:"none",alignItems:"center"}}>
                     <div style={{fontSize:12,fontWeight:500,color:D.ink}}>{n}</div>
                     <div style={{fontSize:11,color:D.muted}}>{f}</div>
                     <div style={{fontSize:12,fontWeight:600,color:D.ink}}>{imp}</div>
-                    <span style={{background:paid?D.gD:D.amD,color:paid?D.green:D.amber,fontSize:10,fontWeight:600,padding:"3px 10px",borderRadius:20,display:"inline-block"}}>{paid?"Pagada":"Pendiente"}</span>
+                    <span style={{background:paid?D.gD:D.amD,color:paid?D.green:D.amber,fontSize:10,fontWeight:600,padding:"3px 10px",borderRadius:20,display:"inline-block"}}>{paid?"Cobrada":"Pendiente"}</span>
                   </div>
                 ))}
               </Card>
@@ -488,7 +488,7 @@ const TXT = ABIERTO
 // Pantallas pequeñas (móvil)
 const PLANES = [
   { nombre: "Básico", precio: "9,99", periodo: "€/mes", nota: "Para quien empieza consulta", destacado: false,
-    incluye: ["1 profesional · hasta 10 pacientes activos", "Nora, asistente clínica con IA (uso diario limitado)", "Agenda con enlace de videollamada", "Historia clínica por sesiones", "Facturas en PDF", "Confirmación de citas por WhatsApp", "Biblioteca de recursos clínicos", "Exportación de historias en PDF y de todos tus datos", "Registro de accesos"] },
+    incluye: ["1 profesional · hasta 10 pacientes activos", "Nora, asistente clínica con IA (uso diario limitado)", "Agenda con enlace de videollamada", "Historia clínica por sesiones", "Resumen de cobros para tu gestoría", "Confirmación de citas por WhatsApp", "Biblioteca de recursos clínicos", "Exportación de historias en PDF y de todos tus datos", "Registro de accesos"] },
   { nombre: "Profesional", precio: "24", periodo: "€/mes", nota: "Consulta individual sin límite", anual: "o 240 €/año (dos meses gratis)", destacado: true,
     incluye: ["1 profesional · pacientes ilimitados", "Nora, asistente clínica con IA", "Todo lo del plan Básico", "Informe mensual de actividad", "Recordatorios automáticos a pacientes (próximamente)"] },
   { nombre: "Clínica", precio: "49", periodo: "€/mes", nota: "Hasta 10 profesionales · precio fijo", anual: "o 490 €/año (dos meses gratis)", destacado: false,
@@ -537,6 +537,7 @@ function Precios({ m, onEmpezar }) {
       <div style={{ display: "grid", gridTemplateColumns: m ? "1fr" : "repeat(3,1fr)", gap: m ? 12 : 28, marginTop: 26, fontSize: 12.5, color: C.muted, lineHeight: 1.65 }}>
         <div><b style={{ color: C.text }}>¿Qué pasa al acabar la prueba?</b><br />Eliges plan. Si no eliges ninguno, tu cuenta pasa a solo lectura: puedes consultar y exportar todo, pero no crear ni modificar pacientes, citas, sesiones u otros datos.</div>
         <div><b style={{ color: C.text }}>¿Qué es un paciente activo?</b><br />Quien ha tenido una cita o una sesión en los últimos 90 días, o tiene una cita programada.</div>
+        <div><b style={{ color: C.text }}>¿Praxi hace facturas?</b><br />No. Praxi controla lo cobrado y lo pendiente, te da justificantes de pago para tus pacientes y te prepara cada mes el resumen de cobros, en Excel o PDF, para que tu gestoría haga las facturas.</div>
         <div><b style={{ color: C.text }}>¿Puedo llevarme mis datos?</b><br />Siempre, en cualquier plan y en cualquier momento. Precios con IVA incluido; cancelas cuando quieras.</div>
       </div>
     </section>

@@ -16,7 +16,7 @@ const ACCESOS = [
   { icono: "👥", titulo: "Sin próxima cita", desc: "Pacientes a recuperar", pregunta: "¿Qué pacientes activos no tienen próxima cita?" },
   { icono: "💶", titulo: "Cobros", desc: "Lo que te deben", pregunta: "¿Cuánto tengo pendiente de cobro y de quién?" },
 ];
-const PAGINAS = { dashboard: "Dashboard", calendario: "Calendario", pacientes: "Pacientes", facturas: "Facturas", recursos: "Recursos", admin: "Equipo", configuracion: "Configuración" };
+const PAGINAS = { dashboard: "Dashboard", calendario: "Calendario", pacientes: "Pacientes", facturas: "Resumen de cobros", recursos: "Recursos", admin: "Equipo", configuracion: "Configuración" };
 
 const fechaLarga = ymd => fechaDe(ymd).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
 const nombre = p => (p ? `${p.nombre} ${p.apellidos || ""}`.trim() : "sin paciente");
