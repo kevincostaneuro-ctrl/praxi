@@ -335,13 +335,13 @@ export default function App({demo=false}){
             );
 
             // Páginas
-            [["dashboard","Dashboard","📊"],["calendario","Calendario","📅"],["pacientes","Pacientes","👥"],["facturas","Facturas","🧾"],["recursos","Recursos","📚"],["admin","Administración","⚙"]].filter(([,label])=>label.toLowerCase().includes(q)).forEach(([id,label,icon])=>
+            [["dashboard","Dashboard","📊"],["calendario","Calendario","📅"],["pacientes","Pacientes","👥"],["facturas","Resumen de cobros","🧾"],["recursos","Recursos","📚"],["admin","Administración","⚙"]].filter(([,label])=>label.toLowerCase().includes(q)).forEach(([id,label,icon])=>
               results.push({id:`nav-${id}`,tipo:"Sección",icon,label,sub:"Ir a "+label,action:()=>{setPage(id);setSelectedId(null);setGlobalSearch("");}})
             );
 
             // Facturas
             patients.flatMap(p=>p.sesiones.map(s=>({...s,paciente:`${p.nombre} ${p.apellidos}`,pid:p.id}))).filter(s=>s.factura?.toLowerCase().includes(q)||s.paciente.toLowerCase().includes(q)).slice(0,3).forEach(s=>
-              results.push({id:`f-${s.id}`,tipo:"Factura",icon:"🧾",label:s.factura,sub:`${s.paciente} · ${s.pago}€ · ${s.pagado?"Pagada":"Pendiente"}`,action:()=>{setPage("facturas");setGlobalSearch("");}})
+              results.push({id:`f-${s.id}`,tipo:"Cobro",icon:"🧾",label:`${s.paciente} · ${s.fecha}`,sub:`${s.paciente} · ${s.pago}€ · ${s.pagado?"Pagada":"Pendiente"}`,action:()=>{setPage("facturas");setGlobalSearch("");}})
             );
 
             // Citas
@@ -383,7 +383,7 @@ export default function App({demo=false}){
           })()}
         </div>
 
-        {[["dashboard","Dashboard"],["calendario","Calendario"],["pacientes","Pacientes"],["facturas","Facturas"],["recursos","Recursos"]].map(([id,label])=>{
+        {[["dashboard","Dashboard"],["calendario","Calendario"],["pacientes","Pacientes"],["facturas","Resumen de cobros"],["recursos","Recursos"]].map(([id,label])=>{
           const badge=id==="pacientes"?patients.filter(p=>!p.consentimiento&&p.estado==="activo").length:0;
           return(
             <div key={id} data-nav style={{...st.navItem(page===id||(id==="pacientes"&&page==="ficha")),justifyContent:"space-between"}} onClick={()=>{setPage(id);setSelectedId(null);}}>

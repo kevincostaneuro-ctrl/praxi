@@ -60,6 +60,10 @@ html {
   .praxi-scroll-x { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
   .praxi-min-680 { min-width: 680px; }
 
+  /* Tarjetas de cifras: centradas y sin desbordar */
+  .praxi-main .praxi-stat { text-align: center; padding-left: 8px !important; padding-right: 8px !important; }
+  .praxi-main .praxi-stat-val { font-size: 22px !important; letter-spacing: -0.5px !important; }
+
   /* Títulos de página algo más pequeños */
   .praxi-main [style*="Instrument Serif"] { font-size: 30px !important; }
   /* Botones y campos más cómodos al tacto */

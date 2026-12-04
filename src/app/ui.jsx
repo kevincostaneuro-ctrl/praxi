@@ -150,4 +150,4 @@ export const MFooter=({onCancel,onSave,saveLabel="Guardar",saving=false})=>(
 );
 export const Empty=({text})=><div style={{color:C.muted,fontSize:14,padding:"28px 20px",textAlign:"center",background:C.bone,borderRadius:10,border:`1px solid ${C.border}`}}>{text}</div>;
 export const SecLabel=({text})=><div style={{fontSize:11,color:C.walnut,textTransform:"uppercase",letterSpacing:"0.07em",fontWeight:500,margin:"12px 0 8px"}}>{text}</div>;
-export const StatCard=({val,label,color})=><div style={st.statCard}><div style={{fontSize:28,fontWeight:700,color:color||C.accent,letterSpacing:"-1px"}}>{val}</div><div style={{fontSize:12,color:C.muted,marginTop:3}}>{label}</div></div>;
+export const StatCard=({val,label,color})=><div className="praxi-stat" style={st.statCard}><div className="praxi-stat-val" style={{fontSize:28,fontWeight:700,color:color||C.accent,letterSpacing:"-1px"}}>{val}</div><div style={{fontSize:12,color:C.muted,marginTop:3}}>{label}</div></div>;

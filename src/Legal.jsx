@@ -192,7 +192,7 @@ export function Terminos() {
         <li>Respecto a los datos de sus pacientes, el Cliente es el <strong>responsable del tratamiento</strong>: le corresponde tener una base legal para tratarlos, informar a los pacientes, recabar los consentimientos necesarios y atender sus derechos.</li>
         <li>Cumplir las obligaciones de conservación de la historia clínica (Ley 41/2002). Antes de borrar pacientes o la clínica, el Cliente debe exportar lo que tenga obligación de conservar.</li>
         <li>No usar Praxi para fines distintos a la gestión de su actividad profesional.</li>
-        <li><strong>Facturas:</strong> Praxi genera un documento PDF con los datos que introduce el Cliente (emisor, cliente, número, importes e impuestos). El Cliente es el único responsable de su contenido y de cumplir sus obligaciones de facturación, fiscales y de registro, incluidas, cuando le sean exigibles, las del sistema Verifactu.</li>
+        <li><strong>Praxi no emite facturas.</strong> Praxi registra los cobros y genera justificantes de pago (que no son facturas) y un resumen de cobros con los datos que introduce el Cliente, para que este o su gestoría expidan las facturas con un sistema de facturación adecuado. El Cliente es el único responsable de sus obligaciones de facturación, fiscales y de registro, incluidas, cuando le sean exigibles, las del sistema VERI*FACTU.</li>
       </L>
 
       <H>5. Planes, precio y pago</H>
@@ -236,7 +236,7 @@ export function Terminos() {
       <H3>2. Duración</H3>
       <P>Mientras el Cliente tenga su clínica en Praxi. Al terminar se aplica la cláusula 9.</P>
       <H3>3. Naturaleza y finalidad</H3>
-      <P>Gestión de la actividad clínica del Cliente: pacientes, historia clínica, sesiones y evolución, agenda, documentación y facturación. Praxi no trata los datos para ninguna finalidad propia.</P>
+      <P>Gestión de la actividad clínica del Cliente: pacientes, historia clínica, sesiones y evolución, agenda, documentación y control de cobros. Praxi no trata los datos para ninguna finalidad propia.</P>
       <H3>4. Datos y personas afectadas</H3>
       <L>
         <li><strong>Pacientes:</strong> datos identificativos y de contacto, datos de salud (historia clínica, notas de sesión, evaluaciones, informes, documentos), datos económicos de las sesiones y facturación.</li>
