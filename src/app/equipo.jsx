@@ -70,7 +70,7 @@ export function EquipoPanel({onClinica,plan,suscripcion,abrirPlanes,clinica,miem
     if(miembros.some(m=>m.email===e)){setErr("Esa persona ya forma parte de la clínica.");return;}
     if(plan?.soloLectura){setErr("Tu clínica está en solo lectura: elige un plan para invitar a más profesionales.");return;}
     const ocupados=miembros.filter(m=>m.activo).length+invs.length;
-    if(plan?.maxProfesionales&&ocupados>=plan.maxProfesionales){setErr(plan.plan==="clinica"?`Tu plan Clínica incluye ${plan.maxProfesionales} profesionales. Para añadir más (19 €/mes cada uno), escríbenos a ${EMAIL_CONTACTO}.`:"Tu plan es para un solo profesional. Pasa al plan Clínica para trabajar en equipo.");return;}
+    if(plan?.maxProfesionales&&ocupados>=plan.maxProfesionales){setErr(plan.plan==="clinica"?`Tu plan Clínica incluye ${plan.maxProfesionales} profesionales. Para añadir más, escríbenos a ${EMAIL_CONTACTO}.`:"Tu plan es para un solo profesional. Pasa al plan Clínica para trabajar en equipo.");return;}
     setEnviando(true);
     const{data,error}=await supabase.from("invitaciones").insert({clinica_id:clinica.id,email:e,rol}).select().single();
     setEnviando(false);

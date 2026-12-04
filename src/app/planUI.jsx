@@ -63,7 +63,7 @@ function TarjetaPlan({ id, periodo, actual, destacado, cargando, onElegir, bloqu
   const puntos = {
     basico: ["1 profesional · hasta 10 pacientes activos", "Nora, asistente clínica con IA (uso diario limitado)", "Registro de accesos y exportación"],
     profesional: ["1 profesional · pacientes ilimitados", "Nora, asistente clínica con IA", "Informe mensual y recordatorios por email"],
-    clinica: ["3 profesionales incluidos", "Nora, asistente clínica con IA para cada profesional", `+${euros(p.extra || 19)}/mes por profesional extra${periodo === "anual" ? " (190 €/año)" : ""}`, "Roles de equipo y agenda compartida"],
+    clinica: ["Hasta 10 profesionales, precio fijo", "Nora, asistente clínica con IA para cada profesional", "Roles de equipo y agenda compartida"],
   }[id];
   return (
     <div style={{ background: destacado ? C.bone : "transparent", border: `1px solid ${destacado ? C.accent : C.border}`, borderRadius: 14, padding: "16px 16px 14px", display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
@@ -190,7 +190,7 @@ export function TuPlan({ plan, suscripcion, patients, citas, demo, abrir = false
           ))}
         </div>
         {periodo === "anual" && <div style={{ fontSize: 11, color: C.muted, marginTop: 8 }}>Básico solo tiene pago mensual.</div>}
-        {nProfesionales > 3 && <div style={{ fontSize: 11.5, color: C.text, marginTop: 8 }}>Con {nProfesionales} profesionales, Clínica incluye 3 y se suman {nProfesionales - 3} × 19 €/mes (o 190 €/año cada uno con pago anual).</div>}
+        {nProfesionales > 10 && <div style={{ fontSize: 11.5, color: C.text, marginTop: 8 }}>El plan Clínica incluye hasta 10 profesionales. Para más, escríbenos y lo vemos.</div>}
         {plazaFundador && <OpcionFundador ocupadas={fundadores} plaza={plazaFundador} bloqueo={bloqueoEquipo("fundador")} actual={plan.plan === "fundador"} cargando={cargando} onElegir={() => ejecutar({ accion: "elegir", plan: "fundador", periodo: "mensual" }, "fundador")} />}
         <div style={{ fontSize: 11, color: C.muted, marginTop: 10, lineHeight: 1.5 }}>El pago se hace en una página segura de Stripe: Praxi no ve ni guarda los datos de tu tarjeta.</div>
       </div>}

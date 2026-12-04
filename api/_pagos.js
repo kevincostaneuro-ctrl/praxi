@@ -13,14 +13,12 @@ const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_Gxj5CCICnf
 export const URL_APP = process.env.URL_APP || "https://www.praxiclinic.com/app";
 const VERSION_STRIPE = "2024-06-20";
 
-// Precios finales en céntimos, IVA incluido. El extra de Clínica es por profesional a partir del 4.º
-// (19 €/mes, o 190 €/año con pago anual; si se añade a mitad de año, Stripe cobra la parte proporcional)
+// Precios finales en céntimos, IVA incluido. Clínica: precio fijo hasta 10 profesionales.
 export const PRECIOS = {
   basico: { nombre: "Praxi Básico", mensual: 999 },
   profesional: { nombre: "Praxi Profesional", mensual: 2400, anual: 24000 },
   fundador: { nombre: "Praxi Profesional · precio fundador", mensual: 1500 },
   clinica: { nombre: "Praxi Clínica", mensual: 4900, anual: 49000 },
-  extra: { nombre: "Praxi Clínica · profesional adicional", mensual: 1900, anual: 19000 },
 };
 
 export function responder(res, status, cuerpo) {

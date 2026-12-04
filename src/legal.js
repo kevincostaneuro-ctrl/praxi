@@ -10,8 +10,8 @@ export const WEB = "www.praxiclinic.com";
 
 // Cambia la versión cada vez que modifiques el texto correspondiente
 export const VERSION_PRIVACIDAD = "2026-12-01";
-export const VERSION_TERMINOS = "2026-12-01";
-export const FECHA_TEXTOS = "1 de diciembre de 2026";
+export const VERSION_TERMINOS = "2026-12-04";
+export const FECHA_TEXTOS = "4 de diciembre de 2026";
 
 // Ponlo a true cuando contrates el plan Pro de Supabase (copias diarias)
 export const COPIAS_SEGURIDAD = false;

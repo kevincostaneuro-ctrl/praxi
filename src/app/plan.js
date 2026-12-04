@@ -14,7 +14,7 @@ export const PLANES = {
   basico: { nombre: "Básico", mensual: 9.99, anual: null, pacientes: LIMITE_PACIENTES_BASICO, profesionales: 1, nora: `${NORA_DIA_BASICO} consultas al día` },
   profesional: { nombre: "Profesional", mensual: 24, anual: 240, pacientes: null, profesionales: 1, nora: `${NORA_DIA} consultas al día por profesional` },
   fundador: { nombre: "Profesional · fundador", mensual: 15, anual: null, pacientes: null, profesionales: 1, nora: `${NORA_DIA} consultas al día por profesional` },
-  clinica: { nombre: "Clínica", mensual: 49, anual: 490, pacientes: null, profesionales: 3, extra: 19, nora: `${NORA_DIA} consultas al día por profesional` },
+  clinica: { nombre: "Clínica", mensual: 49, anual: 490, pacientes: null, profesionales: 10, nora: `${NORA_DIA} consultas al día por profesional` },
 };
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -27,7 +27,7 @@ export function estadoPlan({ clinica, suscripcion, ahora = new Date(), demo = fa
   const vigente = s && (["activa", "cortesia"].includes(s.estado) || (["impagada", "cancelada"].includes(s.estado) && ahora.getTime() < finGracia));
   if (vigente) {
     const p = PLANES[s.plan] || PLANES.profesional;
-    return { plan: s.plan, diasPrueba: 0, soloLectura: false, limitePacientes: p.pacientes, maxProfesionales: s.plan === "clinica" ? 3 + (s.profesionales_extra || 0) : 1, impago: s.estado === "impagada" };
+    return { plan: s.plan, diasPrueba: 0, soloLectura: false, limitePacientes: p.pacientes, maxProfesionales: s.plan === "clinica" ? PLANES.clinica.profesionales + (s.profesionales_extra || 0) : 1, impago: s.estado === "impagada" };
   }
   const inicio = clinica?.creado_en ? new Date(clinica.creado_en).getTime() : ahora.getTime();
   const diasPrueba = Math.ceil((inicio + DIAS_PRUEBA * DIA - ahora.getTime()) / DIA);
