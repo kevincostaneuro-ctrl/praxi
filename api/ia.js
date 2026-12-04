@@ -9,7 +9,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL || "https://dsujxycedqfvtkokhutd.s
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_Gxj5CCICnfUUOjWg3Gkp0A_3aaMKhCU";
 const MODELO = process.env.IA_MODELO || "claude-haiku-5-5";
 // Tope contra abusos: ningún uso profesional normal llega aquí
-const LIMITE_DIARIO = Number(process.env.IA_LIMITE_DIARIO) || 300;
+const LIMITE_DIARIO = Number(process.env.IA_LIMITE_DIARIO) || 100;
 
 const MAX_MENSAJES = 30;
 const MAX_CARACTERES = 120000;

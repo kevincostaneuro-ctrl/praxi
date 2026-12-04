@@ -4,7 +4,7 @@
 --      31-03-2027 incluido (hora de Madrid), máximo 100. La plaza se asigna al crear
 --      la clínica y no se pierde aunque otras cuentas se borren. No cuentan las
 --      clínicas de cortesía del titular de Praxi.
---   2. Nora: 50 consultas al día en Básico; 300 (o el límite general) en el resto,
+--   2. Nora: 50 consultas al día en Básico; 100 (o el límite general) en el resto,
 --      incluida la prueba. Sin acceso si la cuenta está caducada o el admin la apaga.
 --   3. Solo lectura ampliado: tampoco se pueden crear ni cambiar tareas, la
 --      configuración de la clínica ni invitaciones. Se puede borrar (no cambia).

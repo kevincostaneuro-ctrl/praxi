@@ -5,7 +5,7 @@ export const DIAS_PRUEBA = 90;
 export const DIAS_GRACIA = 14;
 export const LIMITE_PACIENTES_BASICO = 10;
 export const NORA_DIA_BASICO = 50;
-export const NORA_DIA = 300;
+export const NORA_DIA = 100;
 export const FUNDADOR_PLAZAS = 100;
 export const FUNDADOR_FECHA = "31 de marzo de 2027";
 
